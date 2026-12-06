@@ -1,5 +1,6 @@
 /* sw.js —— 让网页可装到主屏幕并断网可用。
  * 负责：安装时预缓存全部网页文件；取文件「先走网络（3 秒超时、绕过 HTTP 缓存），失败才用缓存」，拿到的新文件写回缓存。
+ * 还负责：audio/grammar/（语法读音）运行时缓存，单独一个缓存桶，不在预缓存清单里（mp3 很多、播过的才缓存）：manifest.json 先网络失败再缓存，mp3 先缓存没有再网络。
  * 不负责：进度（在 localStorage）、课程内容。
  * 预缓存清单由 tools/check-precache.py 与实际发布文件比对（publish.sh 发布前跑），改文件后清单对不上会发布失败。
  */
@@ -7,6 +8,8 @@
 
 const CACHE = "phonics-v1"; // 名字不用随发版改：新文件靠「先走网络 + 写回」更新，清单外的旧条目在 install 时清掉
 const NET_TIMEOUT_MS = 3000;
+const GCACHE = "phonics-grammar-audio-v1"; // 语法读音的运行时缓存桶：install 清理旧条目与 activate 清理旧桶都不碰它
+const GDIR = "audio/grammar/";
 
 // ==== 预缓存清单（相对 sw.js 所在目录；sw.js 自己不在内）====
 // PRECACHE-BEGIN
@@ -21,6 +24,11 @@ const PRECACHE = [
   "js/app.js",
   "js/audio.js",
   "js/curriculum.js",
+  "js/grammar-audio.js",
+  "js/grammar-data.js",
+  "js/grammar-scenes.js",
+  "js/grammar-ui.js",
+  "js/grammar.js",
   "js/modules.js",
   "js/quiz.js",
   "js/sources.js",
@@ -100,7 +108,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
-      for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+      for (const k of await caches.keys()) if (k !== CACHE && k !== GCACHE) await caches.delete(k);
       await self.clients.claim();
     })()
   );
@@ -110,15 +118,36 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  if (req.url.startsWith(abs(GDIR))) {
+    e.respondWith(req.url === abs(GDIR + "manifest.json") ? networkFirst(req, GCACHE) : cacheFirst(req));
+    return;
+  }
   e.respondWith(networkFirst(req));
 });
 
-async function networkFirst(req) {
+// 语法读音 mp3：缓存里有就直接用（文件名对应固定内容），没有才走网络并写回；网络失败就把失败原样交回（页面退回自带朗读）
+async function cacheFirst(req) {
+  const cache = await caches.open(GCACHE);
+  const hit = await cache.match(req.url);
+  if (hit) return hit;
+  const res = await fetch(new Request(req.url, { credentials: "same-origin" }));
+  if (res.status === 200) {
+    try {
+      await cache.put(req.url, res.clone());
+    } catch (err) {
+      /* 写不进缓存也照常返回 */
+    }
+  }
+  return res;
+}
+
+async function networkFirst(req, cacheName) {
+  cacheName = cacheName || CACHE;
   const net = fetch(new Request(req.url, { cache: "reload", credentials: "same-origin" })).then(
     async (res) => {
       if (res.status === 200) {
         try {
-          await (await caches.open(CACHE)).put(req.url, res.clone());
+          await (await caches.open(cacheName)).put(req.url, res.clone());
         } catch (err) {
           /* 写不进缓存也照常返回 */
         }
@@ -131,7 +160,7 @@ async function networkFirst(req) {
   try {
     return await Promise.race([net, timeout]);
   } catch (err) {
-    const hit = await fromCache(req);
+    const hit = await fromCache(req, cacheName);
     if (hit) {
       net.catch(() => {});
       return hit;
@@ -140,8 +169,8 @@ async function networkFirst(req) {
   }
 }
 
-async function fromCache(req) {
-  const hit = await caches.match(req, { ignoreSearch: true });
+async function fromCache(req, cacheName) {
+  const hit = await (await caches.open(cacheName)).match(req, { ignoreSearch: true });
   if (hit) return hit;
   if (req.mode === "navigate") return caches.match(abs("index.html")); // 打开 scope 根 / 带参数的地址
   return undefined;

@@ -43,6 +43,7 @@
   --c-listen: #4f46e5;
   --c-say: #d6336c;
   --c-write: #9333ea;
+  --c-gram: #0b7b7f; /* 语法：青绿，色相 182°，是现有模块色之外唯一剩下的空档 */
   --snd: var(--c-phon);
   /* 猫头鹰（插画用色） */
   --owl-wing: #8a5a33;
@@ -1529,15 +1530,18 @@ button.me:active {
 .lsq.done .lno {
   color: var(--ink);
 }
-.lsq.t-hi {
+.lsq.t-hi,
+.tile.t-hi {
   background: var(--done-bg);
   box-shadow: 0 4px 0 var(--done-line);
 }
-.lsq.t-mid {
+.lsq.t-mid,
+.tile.t-mid {
   background: var(--gold-bg);
   box-shadow: 0 4px 0 var(--gold);
 }
-.lsq.t-lo {
+.lsq.t-lo,
+.tile.t-lo {
   background: var(--rv-bg);
   box-shadow: 0 4px 0 var(--rv);
 }
@@ -3062,4 +3066,612 @@ button.me:active {
 }
 .sfoot {
   padding-bottom: var(--sp-6);
+}
+
+/* ==== 语法模块（js/grammar-ui.js）====
+ * 只放语法独有的东西；同形态的件（模块卡 / 方块 / 小测选项 / 小方块 / 家长条 / 顶条 / 圆钮）全部复用上面的类，这里只加变体。
+ * 新增：--c-gram 令牌；.big-btn.gram / .rv / （.sm 未用）；.pill.sm / .ok / .again；.lsq.firm；.tile.t-*（并入上面的得分色）；
+ *   家长面板里的 .st .bars .gh .gt（文件末尾）；以及语法独有的 .gmap .gseg .curpanel .stepc .timer .flash.g .sent .key .slot .scene .rule3 .trick .wtiles .gnext */
+.big-btn.gram {
+  background: var(--c-gram);
+}
+.big-btn.rv {
+  background: var(--rv);
+}
+.big-btn > svg.ic {
+  width: 1em;
+  height: 1em;
+  stroke-width: 5;
+}
+.pill.sm {
+  height: 56px;
+  font-size: var(--fs-2);
+  padding: 0 var(--sp-5);
+}
+.pill.sm > svg.ic {
+  width: 28px;
+  height: 28px;
+  color: inherit;
+}
+.pill.ok {
+  background: var(--done);
+  color: var(--on-dark);
+  border-color: var(--ink);
+}
+.pill.again {
+  background: var(--rv-bg);
+  color: var(--rv);
+  border-color: var(--rv);
+  box-shadow: 0 4px 0 var(--rv);
+}
+/* 路线图 */
+.total.g b {
+  color: var(--c-gram);
+}
+.total.g .tbar i {
+  background: var(--c-gram);
+}
+.gseg {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-size: var(--fs-2);
+  color: var(--ink-2);
+}
+.gseg b {
+  font-weight: 400;
+  color: var(--ink);
+}
+.gseg i {
+  flex: 1;
+  height: var(--hair);
+  background: var(--line);
+}
+.gmap .lgrid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 0;
+  gap: var(--sp-3);
+}
+@media (max-width: 560px) {
+  .gmap .lgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.gmap .lsq {
+  padding: var(--sp-1);
+  text-align: center;
+}
+.gmap .lg {
+  font: 700 var(--fs-1) / 1.15 var(--font-ui);
+}
+.gmap .lsq.cur {
+  background: var(--card);
+  color: var(--ink);
+}
+.gmap .lsq.cur .lno {
+  color: var(--c);
+}
+.gmap .lsq.t-hi,
+.gmap .lsq.t-lo {
+  color: var(--ink);
+}
+.gmap .lsq.t-hi .lno {
+  color: var(--done);
+}
+.gmap .lsq.t-lo .lno {
+  color: var(--rv);
+}
+.lsq.firm {
+  background: var(--done);
+  box-shadow: var(--sh-ink);
+  color: var(--on-dark);
+}
+.lsq.firm .lno {
+  color: var(--on-dark);
+}
+.lsq svg.ic.lmark {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  width: 24px;
+  height: 24px;
+}
+.lsq.t-hi svg.ic.lmark {
+  color: var(--done);
+}
+.lsq.t-lo svg.ic.lmark {
+  color: var(--rv);
+}
+.lsq.firm svg.ic.lmark {
+  color: var(--gold);
+  fill: var(--gold);
+  stroke-width: 3;
+}
+.lsq .mini-dots {
+  gap: var(--sp-1);
+}
+.lsq .mini-dots i {
+  width: 10px;
+  height: 10px;
+}
+.curpanel {
+  position: sticky; /* 开始钮永远在屏幕下沿看得到，不用滚到路线图最底下 */
+  bottom: var(--sp-3);
+  z-index: 5;
+  margin-top: var(--sp-5);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-5);
+  background: var(--card);
+  border-radius: var(--r-m);
+  box-shadow: var(--sh);
+  padding: var(--sp-4) var(--sp-5);
+}
+.curpanel .owlbtn {
+  width: 72px;
+}
+.gcur h4 {
+  margin: 0;
+  font-size: var(--fs-3);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.gcur h4 span {
+  color: var(--c-gram);
+}
+.gcur h4 small {
+  font-size: var(--fs-2);
+  color: var(--ink-2);
+}
+.gcur h4 svg.ic {
+  width: 48px;
+  height: 48px;
+  color: var(--gold-ink);
+}
+/* 套进度圆点：复用拼读的 .dots / .dot（颜色 done / on 同一套），.lg 只是放大版（里面放序号 / 对勾 / 奖杯）+ 圆点之间的连接线 .sl */
+.dots.lg {
+  margin-top: var(--sp-3);
+}
+.dot.lg {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-2);
+  color: var(--ink-2);
+  flex: none;
+}
+.dot.lg.done {
+  color: var(--on-dark);
+}
+.dot.lg.on {
+  color: var(--ink);
+  transform: scale(1.2);
+  box-shadow: var(--sh-ink);
+}
+.dot.lg.end {
+  border-radius: var(--r-s);
+  background: var(--sunken);
+}
+.dot.lg.on.end {
+  background: var(--gold);
+}
+.dot.lg.again {
+  background: var(--rv-bg);
+  color: var(--rv);
+}
+.dot.lg svg.ic {
+  width: 28px;
+  height: 28px;
+}
+.dots .sl {
+  width: 20px;
+  height: 4px;
+  background: var(--line);
+  flex: none;
+}
+.dots .sl.done {
+  background: var(--done);
+}
+/* 做一套：顶条里的五步点 + 本步图标 + 用时 */
+.stepc {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+}
+.stepc .step-ico {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--c-gram);
+}
+.stepc .step-ico svg.ic {
+  width: 32px;
+  height: 32px;
+}
+.timer {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-2);
+  color: var(--ink-2);
+  width: 120px;
+  justify-content: flex-end;
+}
+.timer svg.ic {
+  width: 28px;
+  height: 28px;
+}
+.gstage {
+  justify-content: flex-start;
+  padding-top: var(--sp-4);
+}
+.flash.g {
+  width: min(760px, 100%);
+  min-height: 280px;
+  font-size: var(--fs-4);
+  color: var(--ink);
+  grid-auto-flow: row;
+  align-content: center;
+  justify-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+}
+.flash.g:active {
+  transform: none;
+  box-shadow: var(--sh);
+}
+.sent {
+  font-size: var(--fs-4);
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  justify-content: center;
+  color: var(--ink);
+}
+button.sent:active {
+  transform: translateY(var(--sp-1));
+}
+.sent > svg.i {
+  width: 36px;
+  height: 36px;
+  color: var(--snd);
+  flex: none;
+}
+.key {
+  color: var(--c-gram);
+  border-bottom: var(--bw) solid var(--c-gram);
+}
+.slot {
+  min-width: 96px;
+  height: 72px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-s);
+  border: var(--bw) dashed var(--edge);
+  display: inline-grid;
+  place-items: center;
+  font-size: var(--fs-4);
+  color: var(--ink);
+}
+.slot.fill {
+  border: var(--bw) solid var(--line);
+  background: var(--sunken);
+}
+.slot.fill.dim {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.slots {
+  display: flex;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.slots.good .slot {
+  background: var(--done-bg);
+  border-color: var(--done-line);
+}
+.flash.g.ord .tiles {
+  margin-top: var(--sp-4);
+}
+button.tile {
+  color: var(--ink);
+}
+button.tile:active {
+  transform: translateY(var(--sp-1));
+  box-shadow: var(--sh-0);
+}
+.gsay {
+  color: var(--c-say);
+  font-size: var(--fs-5);
+  display: block;
+}
+.gsay svg.ic {
+  width: 1em;
+  height: 1em;
+}
+.opts.g .opt {
+  min-height: 112px;
+  font-size: var(--fs-4);
+}
+.opts.g .opt.long {
+  font-size: var(--fs-3);
+  white-space: normal;
+  min-height: 88px;
+}
+.opts.n1 {
+  grid-template-columns: 1fr;
+}
+/* 场景图容器（图由 grammar-scenes.js 给，还没画好时显示文字占位框） */
+.scene {
+  width: 100%;
+  max-width: 320px;
+  border-radius: var(--r-s);
+  overflow: hidden;
+}
+.scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scene.ph {
+  aspect-ratio: 8 / 5;
+  display: grid;
+  place-items: center;
+  border: var(--bw) dashed var(--edge);
+  color: var(--ink-2);
+  font: var(--fs-1) / 1.4 var(--font-ui);
+  padding: var(--sp-3);
+  text-align: center;
+}
+/* 规则卡：并列几条各一格，下面一行口诀 */
+.rulebox {
+  width: 100%;
+  display: grid;
+  gap: var(--sp-3);
+}
+.rtitle {
+  font-size: var(--fs-2);
+  color: var(--ink-2);
+  text-align: center;
+  line-height: 1.3;
+}
+.rule3 {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), 1fr);
+  gap: var(--sp-4);
+  width: 100%;
+}
+.rule3 > div {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--sp-2);
+  background: var(--sunken);
+  border-radius: var(--r-m);
+  padding: var(--sp-4) var(--sp-2);
+  text-align: center;
+}
+.rule3 b {
+  font-size: var(--fs-4);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--c-gram);
+}
+.rule3 b.mid {
+  font-size: var(--fs-3);
+}
+.rule3 b.lo {
+  font-size: var(--fs-2);
+  color: var(--ink);
+}
+.rule3 .zh {
+  font-size: var(--fs-2);
+  line-height: 1;
+  color: var(--ink-2);
+}
+.trick {
+  font-size: var(--fs-2);
+  text-align: center;
+  color: var(--c-gram);
+  line-height: 1.35;
+}
+/* 家长条在卡下方 */
+.parentbar {
+  width: min(760px, 100%);
+  display: grid;
+  gap: var(--sp-2);
+}
+.parentbar .ppill {
+  justify-self: start;
+}
+.parentbar .ppanel {
+  margin-bottom: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+.parentbar .acts {
+  display: flex;
+  gap: var(--sp-3);
+}
+.parentbar-row {
+  width: min(760px, 100%);
+  display: flex;
+  justify-content: flex-start;
+}
+.gzh {
+  color: var(--ink-2);
+}
+/* 做完一套 */
+/* 结果页复用拼读的 .done-box / .stars；语法只多：猫头鹰行不撑满、星星是 SVG（.stars.sv，亮 / 灭两态） */
+.done-box .owlrow {
+  width: auto;
+  min-height: 0;
+}
+.stars.sv {
+  display: flex;
+  gap: var(--sp-2);
+}
+.stars.sv svg.ic {
+  width: 44px;
+  height: 44px;
+  color: var(--line);
+  fill: var(--line);
+}
+.stars.sv svg.ic.on {
+  color: var(--gold);
+  fill: var(--gold);
+}
+.wtiles {
+  display: flex;
+  gap: var(--sp-3);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.tile.wt {
+  min-width: 156px;
+  max-width: 260px;
+  font-size: var(--fs-3);
+  text-align: center;
+  display: grid;
+  gap: var(--sp-1);
+  justify-items: center;
+}
+.tile.wt svg.ic {
+  width: 28px;
+  height: 28px;
+  color: var(--rv);
+}
+.gnext {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: center;
+  background: var(--card);
+  border-radius: var(--r-m);
+  box-shadow: var(--sh);
+  padding: var(--sp-3) var(--sp-5);
+  font-size: var(--fs-2);
+}
+.gnext > span svg.ic {
+  width: 36px;
+  height: 36px;
+  color: var(--today);
+}
+.gnext .dots {
+  margin: 0;
+}
+.gnext .dot.lg {
+  width: 36px;
+  height: 36px;
+  font-size: var(--fs-1);
+}
+.gnext .dot.lg svg.ic {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 900px) {
+  .curpanel {
+    grid-template-columns: auto 1fr;
+  }
+  .curpanel .owlbtn {
+    display: none;
+  }
+  .gnext .dots {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---- 家长面板里的语法掌握情况（js/grammar-ui.js masteryHTML）----
+ * 表格 / 折叠块 / 复制钮沿用 .parent 现成的；只新增：.st 状态药丸（颜色与路线图方块同一套）、.bars 近 3 周错因条、.gh 小标题。 */
+.parent .st {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  border-radius: var(--r-pill);
+  padding: 0 var(--sp-3);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.parent .st svg.ic {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.parent .st.none {
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+.parent .st.learn {
+  background: var(--card);
+  color: var(--c-gram);
+  border: var(--bw) solid var(--c-gram);
+  padding: 0 var(--sp-2);
+}
+.parent .st.pass {
+  background: var(--done-bg);
+  color: var(--done);
+}
+.parent .st.firm {
+  background: var(--done);
+  color: var(--on-dark);
+}
+.parent .st.firm svg.ic {
+  color: var(--gold);
+  fill: var(--gold);
+}
+.parent .st.again {
+  background: var(--rv-bg);
+  color: var(--rv);
+}
+.parent .st.gold {
+  background: var(--gold-bg);
+  color: var(--gold-ink);
+}
+.parent .gh {
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-weight: 600;
+}
+.parent .bars {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0;
+}
+.parent .bars div {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) 1fr 40px;
+  gap: var(--sp-3);
+  align-items: center;
+}
+.parent .bars i {
+  display: block;
+  height: 16px;
+  border-radius: var(--r-pill);
+  background: var(--rv);
+}
+.parent .bars b {
+  text-align: right;
+}
+.parent .gt th,
+.parent .gt td {
+  white-space: nowrap;
+}
+.parent .gt th:nth-child(3),
+.parent .gt td:nth-child(3),
+.parent .gt th:nth-child(4),
+.parent .gt td:nth-child(4) {
+  white-space: normal;
+}
+.parent .gt td:nth-child(3) {
+  min-width: 9em;
+}
+.parent .gt td:last-child .st {
+  margin-left: var(--sp-1);
 }

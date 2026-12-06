@@ -8,7 +8,18 @@
   const Cur = G.Curriculum,
     Snd = G.Snd,
     Today = G.Today,
-    Mod = G.Modules;
+    Mod = G.Modules,
+    // 语法模块的界面（js/grammar-ui.js）。旧缓存的 index.html 配新 app.js 时可能没加载到它：用空实现顶上，拼读首页不能因此崩
+    Gram = G.GrammarUI || {
+      init: function () {},
+      sideCard: function () { return null; },
+      mapHTML: function () { return ""; },
+      runHTML: function () { return ""; },
+      masteryHTML: function () { return ""; },
+      running: function () { return false; },
+      handles: function () { return false; },
+      act: function () {},
+    };
   const L = Cur.lessons,
     U = Cur.U;
   const $app = document.getElementById("app");
@@ -685,6 +696,7 @@ function sideHTML() {
       bar: (progress.done.length / L.length) * 100,
       aria: "自然拼读，已学 " + progress.done.length + " / " + L.length,
     },
+    Gram.sideCard(),
     {
       id: "read",
       ic: "read",
@@ -697,6 +709,7 @@ function sideHTML() {
   ];
   return (
     cards
+      .filter(Boolean) // 语法模块没加载时 Gram.sideCard() 是 null
       .map(function (m) {
         m.sel = sel === m.id;
         if (m.bar == null && m.of) m.bar = (m.n / m.of) * 100;
@@ -990,6 +1003,7 @@ function mainHTML() {
   if (homeView === "today") return dayMainHTML(curDay());
   if (homeView === "stage" && mapStage) return stageMainHTML();
   if (homeView === "review") return reviewViewHTML();
+  if (homeView === "gram") return Gram.mapHTML();
   if (homeView === "read") return booksViewHTML();
   if (homeView === "listen" || homeView === "say" || homeView === "write")
     return weekViewHTML(homeView);
@@ -1583,6 +1597,7 @@ function homeHTML() {
       I.close +
       "</button></h2>" +
       '<div class="row"><button class="pbtn on" data-act="mastery">掌握情况（成绩 / 薄弱音 / 复制给老师）</button></div>' +
+      Gram.masteryHTML() +
       todayParentHTML() +
       modulesParentHTML() +
       "<details><summary>怎么用</summary><ul>" +
@@ -2014,7 +2029,8 @@ function homeHTML() {
     const oldPar = $app.querySelector(".parent");
     const parTop = oldPar ? oldPar.scrollTop : 0;
     let h;
-    if (!S && view === "sheet") h = sheetHTML();
+    if (!S && Gram.running()) h = Gram.runHTML();
+    else if (!S && view === "sheet") h = sheetHTML();
     else if (!S) {
       h = '<div class="page' + (nav ? " z" + nav : "") + '">' + homeHTML() + "</div>";
       nav = "";
@@ -2375,6 +2391,7 @@ function homeHTML() {
   $app.addEventListener("click", function (ev) {
     const el = ev.target.closest("[data-act]");
     if (!el) return;
+    if (Gram.handles(el.dataset.act)) { Gram.act(el.dataset.act, el); return; }
     if (el.dataset.act === "parent-bg" && ev.target !== el) return; // 只有点到遮罩本身才关
     const fn =
       el.dataset.act === "parent-bg"
@@ -2461,6 +2478,7 @@ function homeHTML() {
   });
 
   // ==== 启动 ====
+  Gram.init({ render: render, esc: esc, svgIc: svgIc, I: I, owlSVG: owlSVG, Snd: Snd, todayKey: todayKey });
   G.PhonicsApp = {
     q: function () { return S && S.q && S.q.phase === 'ask' ? { q: S.q.list[S.q.qi], i: S.q.qi, n: S.q.list.length, kind: S.q.kind } : null; }, // 自测脚本用
     progress: function () {

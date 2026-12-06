@@ -1,7 +1,7 @@
 /* audio.js —— 发声引擎
  * 负责：① 单音录音(audio/*.mp3)用 WebAudio 播放，可连播（拼接多个音）；② 单词用浏览器自带朗读(speechSynthesis)。
  * 不负责：界面、课程。
- * 还负责：中文指令语音（设备自带声音，没有就只显示文字）、seq() 把「中文指令 + 要听的音/词」串成一串。
+ * 还负责：整段录音 clip(url)（语法读音，用的是预先生成的 mp3，失败时由调用方退回自带朗读）、中文指令语音（设备自带声音，没有就只显示文字）、seq() 把「中文指令 + 要听的音/词」串成一串。
  * 约束：iOS 必须在「点击（click / touchend）」里第一次触发声音 → unlock() 挂在 pointerdown + touchend + click 上；被挡时通过 setHandlers 通知界面显示「点我听」。
  */
 (function (G) {
@@ -188,6 +188,65 @@
       })
       .catch(function (e) {
         console.warn("[tone]", e);
+      });
+  }
+  // ==== 整段录音：clip(url) 播一个任意地址的 mp3，播完 resolve(true)；取不到 / 解不开 / 还没解锁 / 浏览器不让出声 resolve(false) ====
+  // 与 tone 共用同一个 WebAudio 环境和解锁；调用方（语法读音）据 false 退回自带朗读。被新的声音打断算 true（别再兜底出声）。
+  // 解码后的 PCM 很占内存（约 190 KB/秒），只留最近用过的 CLIP_KEEP 条，旧的丢掉（再播时重新解码，mp3 本身几 KB、很快）
+  const CLIP_KEEP = 30;
+  const clipOrder = []; // 最近用过的在最后
+  function touchClip(url) {
+    const i = clipOrder.indexOf(url);
+    if (i >= 0) clipOrder.splice(i, 1);
+    clipOrder.push(url);
+    while (clipOrder.length > CLIP_KEEP) delete buffers[clipOrder.shift()];
+  }
+  function loadUrl(url) {
+    touchClip(url);
+    if (!buffers[url]) {
+      buffers[url] = fetch(url)
+        .then(function (r) {
+          if (!r.ok) throw new Error("clip " + url + " HTTP " + r.status);
+          return r.arrayBuffer();
+        })
+        .then(decode);
+      buffers[url].catch(function () {
+        delete buffers[url]; // 失败不记，下次还能重试
+        const i = clipOrder.indexOf(url);
+        if (i >= 0) clipOrder.splice(i, 1);
+      });
+    }
+    return buffers[url];
+  }
+  function clip(url) {
+    stopTones();
+    clearSpeech();
+    if (!ctx) {
+      blocked();
+      return Promise.resolve(false);
+    }
+    const my = seqToken;
+    return Promise.all([ensureRunning(), loadUrl(url)])
+      .then(function (res) {
+        if (my !== seqToken) return true;
+        if (!res[0]) {
+          blocked();
+          return false;
+        }
+        ok();
+        return new Promise(function (done) {
+          const src = ctx.createBufferSource();
+          src.buffer = res[1];
+          src.connect(ctx.destination);
+          src.onended = function () {
+            done(true);
+          };
+          active.push(src);
+          src.start(ctx.currentTime + 0.02);
+        });
+      })
+      .catch(function () {
+        return false;
       });
   }
   function preload(ids) {
@@ -436,6 +495,10 @@
     say: function (text) {
       seqId++;
       return say(text);
+    },
+    clip: function (url) {
+      seqId++;
+      return clip(url);
     },
     seq: seq,
     hasZh: function () {
