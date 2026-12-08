@@ -107,7 +107,7 @@
       ac: "--c-gram",
       n: n,
       of: D.LEVELS.length,
-      sub: cur ? "语法 · 第 " + cur + " 关" : "语法",
+      sub: cur ? "语法 · 第 " + D.noOf(cur) + " 关" : "语法",
       bar: (n / D.LEVELS.length) * 100,
       aria: "语法，过关 " + n + " / " + D.LEVELS.length + " 关",
     };
@@ -124,7 +124,7 @@
     else if (o.status === "relearn") inner += mark("lmark", "review");
     inner +=
       '<span class="lno">' +
-      o.id +
+      o.no +
       '</span><span class="lg">' +
       esc(o.title) +
       "</span>";
@@ -141,7 +141,7 @@
       '<div class="' +
       cls +
       '" role="img" aria-label="第 ' +
-      o.id +
+      o.no +
       " 关 " +
       esc(o.title) +
       "，" +
@@ -203,7 +203,13 @@
         sg.id +
         ' 段</b><i></i></div><div class="lgrid" style="--c:var(--c-gram)">';
       sg.levels.forEach(function (id) {
-        h += tileHTML(ov[id - 1], cur, prog);
+        h += tileHTML(
+          ov.find(function (x) {
+            return x.id === id;
+          }),
+          cur,
+          prog,
+        );
       });
       h += "</div>";
     });
@@ -231,7 +237,7 @@
           "</button>";
       panel =
         '<div class="gcur"><h4>第 <span>' +
-        cur +
+        D.noOf(cur) +
         "</span> 关 <small>" +
         esc(lv.title) +
         "</small></h4>" +
@@ -898,7 +904,7 @@
         : "—";
       rows +=
         '<tr><td>' +
-        o.id +
+        o.no +
         "</td><td>" +
         stHTML(o) +
         "</td><td>" +

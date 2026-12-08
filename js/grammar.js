@@ -91,7 +91,8 @@
     relearn: "要再练",
   };
   const CHOICE = { c2: 1, c3: 1, qa: 1, ord: 1 }; // 能判对错的题型（speak / find 由家长判）
-  const readyLevels = () => D.LEVELS.filter((l) => l.ready);
+  // 有内容的关，按路线图顺序（D.ORDER）排；「当前关」「前面的关」都按这个顺序，不按编号大小
+  const readyLevels = () => D.ORDER.map((id) => D.level(id)).filter((l) => l && l.ready);
   function blankLevel() {
     return {
       st: "none",
@@ -156,7 +157,7 @@
       if (chk && chk.due <= today) out.push({ lv: +k, chk });
     });
     return out.sort((a, b) =>
-      a.chk.due < b.chk.due ? -1 : a.chk.due > b.chk.due ? 1 : a.lv - b.lv,
+      a.chk.due < b.chk.due ? -1 : a.chk.due > b.chk.due ? 1 : D.noOf(a.lv) - D.noOf(b.lv),
     );
   }
 
@@ -257,7 +258,7 @@
   // 从前面的关里挑 n 道（「混着练」和过关套用）：各关轮流取，不告诉孩子考的是哪一关
   function pickEarlier(levelId, n, used, r, preferLevels) {
     const lvls = shuffle(
-      readyLevels().filter((l) => l.id < levelId),
+      readyLevels().filter((l) => D.noOf(l.id) < D.noOf(levelId)),
       r,
     );
     if (!lvls.length || n <= 0) return [];
@@ -503,7 +504,7 @@
         variant: st.variant,
         title:
           "第 " +
-          lvId +
+          D.noOf(lvId) +
           " 关 · " +
           level.title +
           " · " +
@@ -729,14 +730,14 @@
       again: st.variant > 0,
       title:
         "第 " +
-        id +
+        D.noOf(id) +
         " 关 · " +
         setTypeOf(level, st) +
         (st.variant ? "（换题版）" : ""),
     };
   }
 
-  // ==== 摸底：18 题，一关 3 题全对 → 该关直接「过关」 ====
+  // ==== 摸底：每关 3 题，一关 3 题全对 → 该关直接「过关」 ====
   function placementCards() {
     return D.PLACEMENT.map((it) => makeCard(it, "place", "place"));
   }
@@ -807,7 +808,7 @@
     });
     return Object.keys(m)
       .map((k) => m[k])
-      .sort((a, b) => b.wrong - a.wrong || b.total - a.total || a.lv - b.lv);
+      .sort((a, b) => b.wrong - a.wrong || b.total - a.total || D.noOf(a.lv) - D.noOf(b.lv));
   }
   function errorLines(lvId, allSpots) {
     const spots = (allSpots || weakSpots()).filter((s) => s.lv === lvId);
@@ -824,10 +825,11 @@
     const p = pre.p || getProgress(),
       sched = pre.sched || load(KEYS.schedule, {}),
       log = pre.log || load(KEYS.log, []);
-    return D.LEVELS.map((l) => {
+    return D.ORDER.map((id) => D.level(id)).map((l) => {
       if (!l.ready)
         return {
           id: l.id,
+          no: D.noOf(l.id),
           title: l.title,
           stage: l.stage,
           ready: false,
@@ -840,6 +842,7 @@
       const nc = sched[l.id] ? nextPending(sched[l.id]) : null;
       return {
         id: l.id,
+        no: D.noOf(l.id),
         title: l.title,
         stage: l.stage,
         ready: true,
@@ -896,7 +899,7 @@
     });
     return Object.keys(m)
       .map((k) => m[k])
-      .sort((a, b) => b.wrong - a.wrong || a.lv - b.lv);
+      .sort((a, b) => b.wrong - a.wrong || D.noOf(a.lv) - D.noOf(b.lv));
   }
   // 家长面板一次要的全部汇总：progress / schedule / log / answers 各只读、只解析一遍，再分头算（以前每关各读一遍答题记录，共 7 遍）
   function masterySnapshot(today, days) {
@@ -920,7 +923,7 @@
     const spots = weakSpots();
     const L = ["【语法】截至 " + today];
     ov.forEach((o) => {
-      let line = "第 " + o.id + " 关 " + o.title + "：" + o.statusText;
+      let line = "第 " + o.no + " 关 " + o.title + "：" + o.statusText;
       if (o.status === "learning" || o.status === "none")
         line +=
           "（第 " + o.setNo + "/" + o.setTotal + " 套 " + o.setType + "）";

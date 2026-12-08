@@ -1,5 +1,5 @@
 /* grammar-data.js —— 「语法」模块的内容数据（唯一内容来源，内容依据 ../english/grammar-summary.md）
- * 负责：路线图（3 段 16 关）、第 1 段 6 关的题库 / 例句卡 / 规则卡 / 错因标签表、摸底 18 题、场景标识清单、全局数值（RULES）。
+ * 负责：路线图（3 段 19 关；17～19 是后补的代词三关，显示顺序由 STAGES 定）、第 1 段 9 关的题库 / 例句卡 / 规则卡 / 错因标签表、摸底 18 题、场景标识清单、全局数值（RULES）。
  * 不负责：排课与判定（grammar.js）、界面（还没做）、存储（grammar.js）。第 2、3 段只登记 id 与标题（ready:false）。
  *
  * ==== 数据格式 ====
@@ -1149,7 +1149,808 @@ LEVELS.push({
     ],
   });
 
-  // ================= 第 2、3 段：只登记 id 与标题（没有内容，路线图上显示「没学」） =================
+  // ================= 第 17 关 · 人称：I / we / you / he she it / they（路线图排在第 1 关后面） =================
+  // 编号 17～19 是后补的代词三关：老编号与题号不能动，所以新关排在 16 后面，路线图顺序由 STAGES 决定。
+  // 这一段只用 am / is / are，不出现动作词。
+  LEVELS.push({
+    id: 17,
+    title: "人称：I / you / he / they",
+    sub: "I / we / you / he / she / it / they",
+    stage: 1,
+    ready: true,
+    tags: {
+      first: {
+        label: "说自己、说「我和别人」没用 I / we",
+        p: "问：「说话的人在不在里面？有说话的人自己，就是第一人称：一个人说 I，我和别人一起说 we。」",
+      },
+      second: {
+        label: "对面那个人没用 you",
+        p: "问：「这句话是在跟谁说？对着说话的那个人，用 you；一个人、好几个人都是 you。」",
+      },
+      third: {
+        label: "说别人 / 别的东西，he / she / it 选错",
+        p: "问：「说的是男生、女生，还是一个东西？男生 he，女生 she，东西 it。」",
+      },
+      plural: {
+        label: "好几个人 / 好几个东西没用 they",
+        p: "问：「说的是一个，还是好几个？不是我们、也不是你，好几个就是 they。」",
+      },
+      group: {
+        label: "「名字 + 名字」换成人称换错（we / they）",
+        p: "问：「这几个人里有没有说话的『我』？有就是 we，没有就是 they。」",
+      },
+      be: {
+        label: "人称后面的 am / is / are 选错",
+        p: "问：「I 用 am，you、we、they 用 are，he、she、it 用 is。你来背一遍。」",
+      },
+    },
+    sets: ["认识", "练熟", "变一变", "变一变2", "混着练", "过关"],
+    pools: {
+      认识: [1],
+      练熟: [1],
+      变一变: [2],
+      变一变2: [3],
+      混着练: [2, 3, 4],
+      补练: [1, 2, 3],
+      过关: [1, 2, 3, 4],
+    },
+    learn: {
+      认识: [
+        E(
+          "I am Tom.",
+          "I",
+          "我是汤姆",
+          "「他在说谁？说话的人在说自己吗？」",
+          null,
+        ),
+        E(
+          "We are friends.",
+          "We",
+          "我们是朋友",
+          "「说话的人在不在里面？是一个人，还是好几个人？」",
+          null,
+        ),
+        E(
+          "They are nine.",
+          "They",
+          "他们九岁",
+          "「说的人在不在他们里面？是一个，还是好几个？」",
+          null,
+        ),
+        R(
+          "人称：谁在说，说给谁，说的谁",
+          "第一人称（说自己）：I / we　　第二人称（说对面的人）：you　　第三人称（说别人、说东西）：he / she / it / they",
+          "说话的人 = 第一人称；对着说 = 第二人称；说别人 = 第三人称",
+          "「让他说：说自己用哪个？对着你说用哪个？说爸爸呢？说好几只猫呢？」他说完再翻这张",
+        ),
+      ],
+      练熟: [
+        E(
+          "You are my friend.",
+          "You",
+          "你是我的朋友",
+          "「他在对谁说话？」",
+          null,
+        ),
+        E(
+          "She is nine.",
+          "She",
+          "她九岁",
+          "「说的是一个人，是男生还是女生？」",
+          null,
+        ),
+      ],
+      变一变: [
+        E(
+          "Tom and I are friends.",
+          "Tom and I",
+          "汤姆和我是朋友（合起来就是 we）",
+          "「说话的『我』在不在里面？在，就用哪个词？」",
+          null,
+        ),
+        R(
+          "名字 + 名字，换成哪个词",
+          "Tom and I → we　　Tom and Amy → they　　the cats → they　　you 一个人、好几个人都是 you",
+          "有『我』就是 we，没有『我』就是 they",
+          "「Tom and I 换成一个词是什么？Tom and Amy 呢？」",
+        ),
+      ],
+      变一变2: [
+        E(
+          "The box is big. It is blue.",
+          "It",
+          "盒子很大。它是蓝色的",
+          "「前一句说的是什么？换成哪个词？」",
+          null,
+        ),
+        R(
+          "一个人、一个东西、好几个",
+          "男生 → he　　女生 → she　　一个东西 → it　　好几个 → they",
+          "he、she、it 是一个；they 是好几个",
+          "「Dad 换成哪个词？the box 呢？the cats 呢？」",
+        ),
+      ],
+      混着练: [
+        E(
+          "Mom and I are at home. We are happy.",
+          "We",
+          "妈妈和我在家。我们很高兴",
+          "「Mom and I 换成哪个词？」",
+          null,
+        ),
+        E(
+          "The cats are small. They are cute.",
+          "They",
+          "猫很小。它们很可爱",
+          "「the cats 是一个还是好几个？」",
+          null,
+        ),
+      ],
+    },
+    bank: [
+      // g1 认识 / 练熟：选对人称
+      C("first", 1, "___ am nine.", "I", ["We", "They"]),
+      C("first", 1, "I am Sam. ___ am a boy.", "I", ["He", "We"]),
+      C("first", 1, "Tom and I are friends. ___ are nine.", "We", [
+        "They",
+        "You",
+      ]),
+      C("first", 1, "Mom and I are at home. ___ are happy.", "We", [
+        "They",
+        "You",
+      ]),
+      C("second", 1, "Dad, ___ are tall.", "you", ["I", "she"]),
+      C("second", 1, "___ are my friend.（对一个人说）", "You", ["I", "He"]),
+      C("third", 1, "Tom is a boy. ___ is nine.", "He", ["She", "It"]),
+      C("third", 1, "Amy is a girl. ___ is nine.", "She", ["He", "It"]),
+      C("third", 1, "The box is big. ___ is blue.", "It", ["He", "She"]),
+      C("third", 1, "My mom is nice. ___ is a nurse.", "She", ["He", "It"]),
+      C("third", 1, "My dad is tall. ___ is a teacher.", "He", ["She", "It"]),
+      C("plural", 1, "Tom and Amy are friends. ___ are nine.", "They", [
+        "We",
+        "He",
+      ]),
+      C("plural", 1, "The cats are small. ___ are cute.", "They", ["It", "We"]),
+      C("plural", 1, "The boxes are big. ___ are blue.", "They", ["It", "She"]),
+      O("be", 1, "We are friends."),
+      O("be", 1, "They are nine."),
+      O("be", 1, "She is my aunt."),
+      // g2 变一变：人称 + am / is / are；you 一个、好几个
+      C("be", 2, "We ___ friends.", "are", ["is", "am"]),
+      C("be", 2, "They ___ nine.", "are", ["is", "am"]),
+      C("be", 2, "She ___ my aunt.", "is", ["are", "am"]),
+      C("be", 2, "It ___ a box.", "is", ["are", "am"]),
+      C("be", 2, "I ___ happy.", "am", ["is", "are"]),
+      C("be", 2, "Tom and I ___ nine.", "are", ["is", "am"]),
+      C("be", 2, "Tom and Amy ___ nine.", "are", ["is", "am"]),
+      C("be", 2, "The cats ___ small.", "are", ["is", "am"]),
+      C("be", 2, "He ___ my friend.", "is", ["are", "am"]),
+      C("second", 2, "___ are nine.（对一个人说）", "You", ["He", "I"]),
+      C("second", 2, "___ are my friends.（对好几个朋友说）", "You", [
+        "I",
+        "He",
+      ]),
+      C("second", 2, WHICH, "You are nine.", ["You is nine."]),
+      C("second", 2, WHICH, "You are friends.", ["You am friends."]),
+      C("group", 2, WHICH, "Tom and I are friends.", ["Tom and I is friends."]),
+      C("group", 2, WHICH, "Tom and Amy are nine.", ["Tom and Amy is nine."]),
+      // g3 变一变2：换成一个词
+      C("group", 3, "Tom and I = ___", "we", ["they", "you"]),
+      C("group", 3, "Mom and I = ___", "we", ["they", "you"]),
+      C("group", 3, "Amy and I = ___", "we", ["they", "she"]),
+      C("group", 3, "Tom and Amy = ___", "they", ["we", "you"]),
+      C("group", 3, "Dad and Mom = ___", "they", ["we", "you"]),
+      C("group", 3, "Sam and Tom = ___", "they", ["we", "he"]),
+      C("plural", 3, "The cats = ___", "they", ["it", "we"]),
+      C("plural", 3, "The pens = ___", "they", ["it", "we"]),
+      C("third", 3, "My dad = ___", "he", ["she", "it"]),
+      C("third", 3, "My mom = ___", "she", ["he", "it"]),
+      C("third", 3, "The box = ___", "it", ["he", "she"]),
+      C("third", 3, "Tom = ___", "he", ["she", "it"]),
+      C("third", 3, "Amy = ___", "she", ["he", "it"]),
+      C("third", 3, "The ball = ___", "it", ["he", "she"]),
+      O("group", 3, "Tom and I are friends."),
+      O("group", 3, "Tom and Amy are nine."),
+      // g4 混着练
+      C("group", 4, "Amy and I are friends. ___ are six.", "We", [
+        "They",
+        "You",
+      ]),
+      C("group", 4, "Sam and Tom are boys. ___ are nine.", "They", [
+        "We",
+        "He",
+      ]),
+      C("first", 4, "I am Amy. ___ am a girl.", "I", ["She", "We"]),
+      C("third", 4, "Tom is my friend. ___ is nine.", "He", ["She", "They"]),
+      C("plural", 4, "The pens are red. ___ are new.", "They", ["It", "We"]),
+      C("be", 4, "Tom and I ___ at home.", "are", ["is", "am"]),
+      C("be", 4, "My cat is small. It ___ cute.", "is", ["are", "am"]),
+      C("second", 4, "Mom, ___ are nice.", "you", ["I", "he"]),
+      C("group", 4, WHICH, "We are nine.", ["We is nine."]),
+      O("third", 4, "He is my brother."),
+      // 开口说 / 找句子
+      S(
+        "group",
+        "指着自己和朋友（或家人），说：我们是朋友。",
+        "We are friends.",
+        "有『我』在里面，用 we。",
+      ),
+      S(
+        "plural",
+        "指着爸爸和妈妈，对别人说：他们是我的爸爸妈妈。",
+        "They are my mom and dad.",
+        "说别人、好几个，用 they。",
+      ),
+      S(
+        "third",
+        "指着妈妈，说：她是我的妈妈。",
+        "She is my mom.",
+        "一个女生，用 she。",
+      ),
+      F(
+        "first",
+        "在读过的书里，找一句里有 I 或 we 的话。",
+        "问他：这是说话的人在说自己吗？",
+      ),
+      F(
+        "third",
+        "在读过的书里，找一句里有 he / she / they 的话。",
+        "问他：这说的是谁？是一个还是好几个？",
+      ),
+      F(
+        "second",
+        "在读过的书里，找一句里有 you 的话。",
+        "问他：这是在对谁说话？",
+      ),
+    ],
+  });
+
+  // ================= 第 18 关 · 宾格：me / us / him / her / them（for / with 后面） =================
+  // 这一段只用 am / is / are：宾格靠 for / with 带出，不出现动作词。
+  LEVELS.push({
+    id: 18,
+    title: "宾格：me / him / them",
+    sub: "跟在 for / with 后面",
+    stage: 1,
+    ready: true,
+    tags: {
+      mu: {
+        label: "for / with 后面没用 me / us",
+        p: "问：「for 后面说的是『我』，要换成哪个？说『我们』呢？I、we 只能放在句子开头。」",
+      },
+      hht: {
+        label: "for / with 后面没用 him / her / them",
+        p: "问：「说的是一个男生、一个女生，还是好几个人？男生 him，女生 her，好几个 them。」",
+      },
+      subj: {
+        label:
+          "该用 I / he / she / they 的地方用了 me / him / her / them（或反过来）",
+        p: "问：「这个词在句子开头做主人，还是在 for / with 后面？开头用 I、he、she、they、we，后面用 me、him、her、them、us。」",
+      },
+      swap: {
+        label: "把名字换成宾格换错",
+        p: "问：「名字是男生、女生，还是好几个人？换成对应的那个词：him、her、them；有『我』就是 us。」",
+      },
+      same: {
+        label: "you / it 不用变，却乱换了",
+        p: "问：「you 和 it 在 for / with 后面长得和前面一样，不用变。」",
+      },
+    },
+    sets: ["认识", "练熟", "变一变", "变一变2", "混着练", "过关"],
+    pools: {
+      认识: [1],
+      练熟: [1],
+      变一变: [2],
+      变一变2: [3],
+      混着练: [2, 3, 4],
+      补练: [1, 2, 3],
+      过关: [1, 2, 3, 4],
+    },
+    learn: {
+      认识: [
+        E(
+          "It is for me.",
+          "me",
+          "这是给我的",
+          "「for 后面说的是谁？是 I，还是 me？」",
+          null,
+        ),
+        E(
+          "The cake is for us.",
+          "us",
+          "蛋糕是给我们的",
+          "「给谁的？是一个人，还是好几个？」",
+          null,
+        ),
+        E(
+          "Tom is with them.",
+          "them",
+          "汤姆和他们在一起",
+          "「with 后面是几个人？」",
+          null,
+        ),
+        R(
+          "跟在 for / with 后面，换一张脸",
+          "I → me　　we → us　　he → him　　she → her　　they → them",
+          "I、we、he、she、they 站在句子开头；for / with 后面要换成 me、us、him、her、them",
+          "「说自己，句子开头说 I，for 后面说什么？」他说完再翻这张",
+        ),
+      ],
+      练熟: [
+        E(
+          "The bag is for him.",
+          "him",
+          "包是给他的",
+          "「给谁的？男生还是女生？」",
+          null,
+        ),
+        E(
+          "Amy is with her.",
+          "her",
+          "艾米和她在一起",
+          "「with 后面是男生还是女生？」",
+          null,
+        ),
+      ],
+      变一变: [
+        E(
+          "The cake is for Tom. It is for him.",
+          "him",
+          "蛋糕是给汤姆的。是给他的",
+          "「Tom 换成哪个词？」",
+          null,
+        ),
+        R(
+          "名字换成宾格",
+          "Tom → him　　Amy → her　　Tom and Amy → them　　Tom and me → us",
+          "男生 him，女生 her，好几个 them，有『我』是 us",
+          "「Tom 放在 for 后面换成什么？Tom and me 呢？」",
+        ),
+      ],
+      变一变2: [
+        E(
+          "The cake is for you.",
+          "you",
+          "蛋糕是给你的",
+          "「you 和 me 一样要变吗？」",
+          null,
+        ),
+        R(
+          "开头 / 后面，你和它不变",
+          "开头：I　we　he　she　they　　for / with 后面：me　us　him　her　them　　you 和 it 前后都不变",
+          "只有 you 和 it 前后长得一样",
+          "「你自己说一句 for 开头的，我听你用对了没有。」",
+        ),
+      ],
+      混着练: [
+        E(
+          "Dad is with us.",
+          "us",
+          "爸爸和我们在一起",
+          "「with 后面是『我们』，要用哪个词？」",
+          null,
+        ),
+        E(
+          "It is for them.",
+          "them",
+          "这是给他们的",
+          "「给的是一个人，还是好几个？」",
+          null,
+        ),
+      ],
+    },
+    bank: [
+      // g1 认识 / 练熟：me us him her them（for / with 后面；括号里是中文意思）
+      C("mu", 1, "It is for ___.（我）", "me", ["I", "him"]),
+      C("mu", 1, "The cake is for ___.（我）", "me", ["I", "her"]),
+      C("mu", 1, "Tom is with ___.（我）", "me", ["I", "them"]),
+      C("mu", 1, "The cake is for ___.（我们）", "us", ["we", "them"]),
+      C("mu", 1, "Amy is with ___.（我们）", "us", ["we", "her"]),
+      C("mu", 1, "It is for ___.（我们）", "us", ["we", "him"]),
+      C("hht", 1, "The bag is for ___.（他）", "him", ["he", "her"]),
+      C("hht", 1, "Amy is with ___.（他）", "him", ["he", "them"]),
+      C("hht", 1, "It is for ___.（他）", "him", ["he", "her"]),
+      C("hht", 1, "The book is for ___.（她）", "her", ["she", "him"]),
+      C("hht", 1, "Tom is with ___.（她）", "her", ["she", "them"]),
+      C("hht", 1, "It is for ___.（她）", "her", ["she", "him"]),
+      C("hht", 1, "The pen is for ___.（他们）", "them", ["they", "us"]),
+      C("hht", 1, "Sam is with ___.（他们）", "them", ["they", "us"]),
+      C("hht", 1, "It is for ___.（她们）", "them", ["they", "us"]),
+      O("mu", 1, "It is for me."),
+      O("hht", 1, "Tom is with them."),
+      O("mu", 1, "The cake is for us."),
+      // g2 变一变：名字换成宾格；开头还是后面
+      C("swap", 2, "The cake is for Tom. It is for ___.", "him", ["he", "her"]),
+      C("swap", 2, "The cake is for Amy. It is for ___.", "her", [
+        "she",
+        "him",
+      ]),
+      C("swap", 2, "The cake is for Tom and Amy. It is for ___.", "them", [
+        "they",
+        "us",
+      ]),
+      C("swap", 2, "The cake is for Tom and me. It is for ___.", "us", [
+        "we",
+        "them",
+      ]),
+      C("swap", 2, "The bag is for Mom. It is for ___.", "her", ["she", "him"]),
+      C("swap", 2, "The bag is for Dad. It is for ___.", "him", ["he", "her"]),
+      C("swap", 2, "Sam is with Tom. Sam is with ___.", "him", ["he", "them"]),
+      C("swap", 2, "Amy is with Mom and Dad. Amy is with ___.", "them", [
+        "they",
+        "her",
+      ]),
+      C("swap", 2, "Tom is with Amy. Tom is with ___.", "her", ["she", "him"]),
+      C("swap", 2, "Mom is with Sam and me. Mom is with ___.", "us", [
+        "we",
+        "them",
+      ]),
+      C("subj", 2, "Amy is a girl. ___ is nine.", "She", ["Her", "Him"]),
+      C("subj", 2, "Tom is a boy. ___ is my friend.", "He", ["Him", "Her"]),
+      C("subj", 2, "Tom and Amy are here. ___ are nine.", "They", [
+        "Them",
+        "Him",
+      ]),
+      C("subj", 2, WHICH, "It is for me.", ["It is for I."]),
+      C("subj", 2, WHICH, "Tom is with them.", ["Tom is with they."]),
+      C("subj", 2, WHICH, "The cake is for us.", ["The cake is for we."]),
+      C("subj", 2, WHICH, "She is with him.", ["She is with he."]),
+      // g3 变一变2：you / it 不变；开头 / 后面
+      C("same", 3, "The cake is for ___.（你）", "you", ["me", "him"]),
+      C("same", 3, "Mom is with ___.（你）", "you", ["me", "her"]),
+      C("same", 3, "The book is for ___.（你们）", "you", ["us", "them"]),
+      C("same", 3, WHICH, "It is for you.", ["It is for yous."]),
+      C("subj", 3, "___ is my friend.（他）", "He", ["Him", "Her"]),
+      C("subj", 3, "Dad is with ___.（她）", "her", ["she", "him"]),
+      C("subj", 3, "___ are friends.（我们）", "We", ["Us", "Them"]),
+      C("subj", 3, "Dad is with ___.（我们）", "us", ["we", "them"]),
+      C("subj", 3, "___ are nine.（他们）", "They", ["Them", "Us"]),
+      C("subj", 3, "Sam is with ___.（我）", "me", ["I", "him"]),
+      C("subj", 3, "The cake is for ___.（他们）", "them", ["they", "us"]),
+      C("subj", 3, "___ am nine.（我）", "I", ["Me", "Him"]),
+      C("mu", 3, "It is for ___ and Tom.（我）", "me", ["I", "us"]),
+      C("subj", 3, WHICH, "It is for him.", ["It is for he."]),
+      C("subj", 3, WHICH, "Tom is with her.", ["Tom is with she."]),
+      C("subj", 3, WHICH, "They are my friends.", ["Them are my friends."]),
+      C("subj", 3, WHICH, "We are friends.", ["Us are friends."]),
+      // g4 混着练
+      C("subj", 4, "My sister is nine. The book is for ___.", "her", [
+        "she",
+        "him",
+      ]),
+      C("subj", 4, "My brother is six. ___ is my friend.", "He", [
+        "Him",
+        "Her",
+      ]),
+      C("swap", 4, "The cake is for Dad and Mom. It is for ___.", "them", [
+        "they",
+        "us",
+      ]),
+      C("swap", 4, "Amy is with Tom and me. Amy is with ___.", "us", [
+        "we",
+        "them",
+      ]),
+      C("subj", 4, "Tom and I are nine. ___ are friends.", "We", [
+        "Us",
+        "They",
+      ]),
+      C("mu", 4, "The pen is for ___.（我）", "me", ["I", "us"]),
+      C("same", 4, "Dad is with ___.（你们）", "you", ["us", "them"]),
+      C("subj", 4, WHICH, "Sam is with us.", ["Sam is with we."]),
+      C("subj", 4, WHICH, "The cake is for them.", ["The cake is for they."]),
+      O("hht", 4, "Tom is with her."),
+      // 开口说 / 找句子
+      S(
+        "same",
+        "把一个杯子递给家长，说：这个是给你的。",
+        "This is for you.",
+        "对面的人用 you，for 后面也不变。",
+      ),
+      S(
+        "mu",
+        "指着自己的杯子，说：这个是给我的。",
+        "It is for me.",
+        "for 后面说自己，用 me，不用 I。",
+      ),
+      S(
+        "hht",
+        "指着爸爸，说：这个蛋糕是给他的。",
+        "The cake is for him.",
+        "男生用 him。",
+      ),
+      F(
+        "mu",
+        "在读过的书里，找一句里有 me 或 us 的话。",
+        "问他：这个词在句子开头，还是在后面？",
+      ),
+      F(
+        "hht",
+        "在读过的书里，找一句里有 him / her / them 的话。",
+        "问他：这说的是谁？",
+      ),
+      F(
+        "subj",
+        "在读过的书里，找一个 for 或 with 后面跟着的小词。",
+        "看它是不是 me、us、him、her、them。",
+      ),
+    ],
+  });
+
+  // ================= 第 19 关 · 物主代词全表：our / their / its · mine / yours / hers / ours / theirs =================
+  // 这一段只用 am / is / are。我的 / 你的 / 他的 / 她的 my your his her 已在第 6 关学过，这里补全并加上「后面不跟名词」的那一族。
+  LEVELS.push({
+    id: 19,
+    title: "物主：our / their / mine",
+    sub: "后面跟名词 / 后面不跟名词",
+    stage: 1,
+    ready: true,
+    tags: {
+      adj: {
+        label: "our / their / its 选错（后面跟名词的那一族）",
+        p: "问：「后面跟着名词，要用『…的』那个词：我们的 our，他们的 their，它的 its。」",
+      },
+      its: {
+        label: "its 和 it's 分不清",
+        p: "问：「it's 是 it is 的缩写，能拆成两个词吗？能拆就用 it's；表示『它的』用 its，后面跟名词。」",
+      },
+      mine: {
+        label: "后面不跟名词时没用 mine / yours / hers / ours / theirs",
+        p: "问：「这个词后面还跟名词吗？不跟，就要用带 s 的那一族：mine、yours、hers、ours、theirs。」",
+      },
+      pair: {
+        label: "my / mine 这类成对的词用混",
+        p: "问：「后面跟名词用 my，后面没有名词用 mine；其他也一样。」",
+      },
+      four: {
+        label: "四张脸（主格 / 宾格 / 跟名词 / 不跟名词）用混",
+        p: "问：「这个词在句子开头，在 for / with 后面，在名词前面，还是单独站着？四张脸各用哪个词？」",
+      },
+    },
+    sets: ["认识", "练熟", "变一变", "变一变2", "混着练", "过关"],
+    pools: {
+      认识: [1],
+      练熟: [1],
+      变一变: [2],
+      变一变2: [3],
+      混着练: [2, 3, 4],
+      补练: [1, 2, 3],
+      过关: [1, 2, 3, 4],
+    },
+    learn: {
+      认识: [
+        E(
+          "This is our house.",
+          "our",
+          "这是我们的房子",
+          "「房子是谁的？一个人的，还是我们的？」",
+          null,
+        ),
+        E(
+          "That is their dog.",
+          "their",
+          "那是他们的狗",
+          "「狗是谁的？一个人的，还是好几个人的？」",
+          null,
+        ),
+        E(
+          "The cat is here. Its bed is here.",
+          "Its",
+          "猫在这里。它的床在这里",
+          "「床是谁的？是猫的，用哪个词？」",
+          null,
+        ),
+        R(
+          "后面跟名词：我们的 · 他们的 · 它的",
+          "we → our　　they → their　　it → its　　（my　your　his　her 在「谁的」那关学过）",
+          "our、their、its 后面一定跟一个名词",
+          "「我们的房子怎么说？他们的狗呢？」他说完再翻这张",
+        ),
+      ],
+      练熟: [
+        E(
+          "These are our books.",
+          "our",
+          "这些是我们的书",
+          "「our 后面跟的是什么？」",
+          null,
+        ),
+        E(
+          "Their bag is red.",
+          "Their",
+          "他们的包是红色的",
+          "「包是谁的？」",
+          null,
+        ),
+      ],
+      变一变: [
+        E(
+          "It's a cat.",
+          "It's",
+          "它是一只猫（It's = It is）",
+          "「It's 能拆成哪两个词？」",
+          null,
+        ),
+        R(
+          "its 和 it's",
+          "its = 它的（后面跟名词）　　it's = it is（能拆成两个词）",
+          "能拆成 it is 就用 it's；说『它的』就用 its",
+          "「It's a ball. 拆开是 It is a ball，对吗？Its ball？」",
+        ),
+      ],
+      变一变2: [
+        E(
+          "This is my pen. This pen is mine.",
+          "mine",
+          "这是我的笔。这支笔是我的",
+          "「mine 后面还有名词吗？」",
+          null,
+        ),
+        R(
+          "后面不跟名词：mine · yours · hers · ours · theirs",
+          "my → mine　　your → yours　　her → hers　　our → ours　　their → theirs　　his 不变",
+          "后面不跟名词，就换成带 s 的那一族",
+          "「This is my book.，换成 This book is ___. 填什么？」",
+        ),
+      ],
+      混着练: [
+        E(
+          "The pink bag is hers.",
+          "hers",
+          "粉色的包是她的",
+          "「hers 后面有名词吗？」",
+          null,
+        ),
+        R(
+          "代词四张脸",
+          "主格（站开头）：I　you　he　she　it　we　they　　宾格（for / with 后面）：me　you　him　her　it　us　them　　跟名词：my　your　his　her　its　our　their　　不跟名词：mine　yours　his　hers　—　ours　theirs",
+          "一个人有四张脸：开头、for 后面、名词前面、单独站着",
+          "「说『我』：开头用什么？for 后面呢？『我的』呢？单独站着呢？」",
+        ),
+      ],
+    },
+    bank: [
+      // g1 认识 / 练熟：our / their / its（后面跟名词）
+      C("adj", 1, "This is ___ cat.（我们的）", "our", ["we", "their"]),
+      C("adj", 1, "That is ___ house.（我们的）", "our", ["we", "their"]),
+      C("adj", 1, "These are ___ books.（我们的）", "our", ["us", "their"]),
+      C("adj", 1, "___ bag is blue.（我们的）", "Our", ["We", "Their"]),
+      C("adj", 1, "Tom and Amy are here. This is ___ dog.", "their", [
+        "they",
+        "them",
+      ]),
+      C("adj", 1, "Dad and Mom are here. That is ___ car.", "their", [
+        "they",
+        "them",
+      ]),
+      C("adj", 1, "These are ___ books.（他们的）", "their", ["they", "our"]),
+      C("adj", 1, "___ bag is red.（他们的）", "Their", ["They", "Our"]),
+      C("adj", 1, "The cat is small. ___ bed is small.", "Its", [
+        "It",
+        "Their",
+      ]),
+      C("adj", 1, "The bird is here. This is ___ egg.", "its", ["it", "their"]),
+      C("adj", 1, "The dog is big. ___ ball is red.", "Its", ["It", "Their"]),
+      C("adj", 1, "The box is here. ___ top is blue.", "Its", ["It", "Their"]),
+      C("adj", 1, "This is ___ pen.（我的）", "my", ["me", "our"]),
+      C("adj", 1, "That is ___ bag.（你的）", "your", ["you", "our"]),
+      O("adj", 1, "This is our house."),
+      O("adj", 1, "That is their dog."),
+      O("adj", 1, "Its bed is big."),
+      // g2 变一变：its 和 it's
+      C("its", 2, "___ a ball.（It is）", "It's", ["Its"]),
+      C("its", 2, "___ bed is small.（猫的床）", "Its", ["It's"]),
+      C("its", 2, "___ my bag.（It is）", "It's", ["Its"]),
+      C("its", 2, "The ball is red. ___ color is red.", "Its", ["It's"]),
+      C("its", 2, "The cat is here. ___ bed is here.", "Its", ["It's"]),
+      C("its", 2, "___ blue.（It is）", "It's", ["Its"]),
+      C("its", 2, "___ tail is long.（狗的尾巴）", "Its", ["It's"]),
+      C("its", 2, "It's = It ___", "is", ["are", "am"]),
+      C("its", 2, WHICH, "It's a dog.", ["Its a dog."]),
+      C("its", 2, WHICH, "Its bag is blue.", ["It's bag is blue."]),
+      C("its", 2, WHICH, "It's blue.", ["Its blue."]),
+      C("its", 2, WHICH, "It's my bag.", ["Its my bag."]),
+      C("adj", 2, "Tom and Amy are here. ___ bag is blue.", "Their", [
+        "Its",
+        "They",
+      ]),
+      O("its", 2, "It's a cat."),
+      O("its", 2, "Its bag is blue."),
+      // g3 变一变2：mine yours hers ours theirs（后面不跟名词）
+      C("pair", 3, "This is my pen. This pen is ___.", "mine", ["my", "me"]),
+      C("pair", 3, "That is your bag. That bag is ___.", "yours", [
+        "your",
+        "you",
+      ]),
+      C("pair", 3, "This is her book. This book is ___.", "hers", [
+        "her",
+        "him",
+      ]),
+      C("pair", 3, "This is our house. This house is ___.", "ours", [
+        "our",
+        "us",
+      ]),
+      C("pair", 3, "That is their car. That car is ___.", "theirs", [
+        "their",
+        "them",
+      ]),
+      C("pair", 3, "This is his bag. This bag is ___.", "his", ["him", "he"]),
+      C("mine", 3, "The bag is ___.（我的）", "mine", ["my", "me"]),
+      C("mine", 3, "The red pen is ___.（你的）", "yours", ["your", "you"]),
+      C("mine", 3, "The big house is ___.（我们的）", "ours", ["our", "us"]),
+      C("mine", 3, "The blue car is ___.（他们的）", "theirs", [
+        "their",
+        "them",
+      ]),
+      C("mine", 3, "The pink bag is ___.（她的）", "hers", ["her", "she"]),
+      C("mine", 3, "Is this bag yours? — Yes, it is ___.", "mine", [
+        "my",
+        "me",
+      ]),
+      C("mine", 3, "Whose pen is that? — It's ___.（你的）", "yours", [
+        "your",
+        "you",
+      ]),
+      C("pair", 3, "This is ___ bag.（我的）", "my", ["mine", "me"]),
+      C("pair", 3, "This bag is ___.（我的）", "mine", ["my", "me"]),
+      C("pair", 3, "This is ___ pen.（你的）", "your", ["yours", "you"]),
+      C("pair", 3, "That pen is ___.（你的）", "yours", ["your", "you"]),
+      // g4 混着练：四张脸
+      C("four", 4, "___ is my friend.（他）", "He", ["Him", "His"]),
+      C("four", 4, "The cake is for ___.（他）", "him", ["he", "his"]),
+      C("four", 4, "This is ___ bag.（他的）", "his", ["he", "him"]),
+      C("four", 4, "___ are friends.（我们）", "We", ["Us", "Our"]),
+      C("four", 4, "Sam is with ___.（我们）", "us", ["we", "ours"]),
+      C("four", 4, "This is ___ house.（我们的）", "our", ["us", "ours"]),
+      C("four", 4, "The old house is ___.（我们的）", "ours", ["our", "us"]),
+      C("four", 4, "The bird is here. ___ egg is white.", "Its", [
+        "It's",
+        "Them",
+      ]),
+      C("four", 4, "___ are my friends.（他们）", "They", ["Them", "Their"]),
+      C("four", 4, "The book is for ___.（他们）", "them", ["they", "theirs"]),
+      C("four", 4, "The big car is ___.（他们的）", "theirs", [
+        "their",
+        "them",
+      ]),
+      C("four", 4, WHICH, "This book is mine.", ["This book is my."]),
+      // 开口说 / 找句子
+      S(
+        "pair",
+        "拿起自己的书，说：这是我的书。再说：这本书是我的。",
+        "This is my book. This book is mine.",
+        "先说跟名词的，再说单独站着的。",
+      ),
+      S(
+        "adj",
+        "指着你们一家的房子照片，说：这是我们的家。",
+        "This is our house.",
+        "我们的 = our。",
+      ),
+      S(
+        "mine",
+        "指着家长的杯子，说：这个杯子是你的。",
+        "This cup is yours.",
+        "后面没有名词，用 yours。",
+      ),
+      F(
+        "adj",
+        "在读过的书里，找一句里有 our / their / its 的话。",
+        "看它后面是不是跟着一个名词。",
+      ),
+      F(
+        "mine",
+        "在读过的书里，找一句里有 mine / yours / hers / ours / theirs 的话。",
+        "看后面还有没有名词。",
+      ),
+      F(
+        "its",
+        "在读过的书里，找一个 it's 或 its，说说它是哪一种。",
+        "能拆成 it is 的是 it's。",
+      ),
+    ],
+  });
+
+    // ================= 第 2、3 段：只登记 id 与标题（没有内容，路线图上显示「没学」） =================
   const PLAN = [
     [7, "have got / has got", "某人有", 2],
     [8, "There is / There are", "某处有；there 的第二个用法", 2],
@@ -1165,17 +1966,20 @@ LEVELS.push({
   PLAN.forEach((r) => LEVELS.push({ id: r[0], title: r[1], sub: r[2], stage: r[3], ready: false, tags: {}, sets: [], pools: {}, learn: {}, bank: [] }));
 
   const STAGES = [
-    { id: 1, title: "是什么、在哪里", note: "只用 am / is / are，不出现动作词", levels: [1, 2, 3, 4, 5, 6] },
+    { id: 1, title: "是什么、在哪里", note: "只用 am / is / are，不出现动作词", levels: [1, 17, 2, 3, 4, 5, 6, 18, 19] }, // 17～19 是后补的代词三关，编号排在最后、路线图里插在这里
     { id: 2, title: "有什么、会什么", note: "第一期不写内容", levels: [7, 8, 9, 10] },
     { id: 3, title: "做什么", note: "第一期不写内容", levels: [11, 12, 13, 14, 15, 16] },
   ];
 
-  // ================= 摸底 18 题（每关 3 题，格式同 c2 / c3） =================
+  // ================= 摸底 27 题（每关 3 题，格式同 c2 / c3） =================
   const P = (lv, tag, q, a, w, scene) => Object.assign(C(tag, 0, q, a, w, scene), { lv });
   const PLACEMENT = [
     P(1, "iam", "___ am nine.", "I", ["You", "He"]),
     P(1, "youare", "You ___ tall.", "are", ["is", "am"]),
     P(1, "heis", "She ___ my aunt.", "is", ["are", "am"]),
+    P(17, "first", "Tom and I are friends. ___ are nine.", "We", ["They", "You"]),
+    P(17, "third", "Amy is a girl. ___ is nine.", "She", ["He", "It"]),
+    P(17, "plural", "The cats are small. ___ are cute.", "They", ["It", "We"]),
     P(2, "negform", "It is a cat. It ___ a dog.", "isn't", ["aren't", "am not"]),
     P(2, "qform", "___ she a nurse?", "Is", ["Are", "Am"]),
     P(2, "ans", "Is it a dog? — No, ___.", "it isn't", ["it not", "it aren't"]),
@@ -1191,6 +1995,12 @@ LEVELS.push({
     P(6, "my", "This is ___ book.（我的）", "my", ["your", "his"]),
     P(6, "hh", "Amy is a girl. ___ cat is white.", "Her", ["His", "She"]),
     P(6, "poss", "This is Tom. This is ___ bag.", "Tom's", ["Tom", "Toms"]),
+    P(18, "mu", "The cake is for ___.（我）", "me", ["I", "him"]),
+    P(18, "hht", "Amy is with ___.（他）", "him", ["he", "them"]),
+    P(18, "swap", "The cake is for Tom and Amy. It is for ___.", "them", ["they", "us"]),
+    P(19, "adj", "This is ___ house.（我们的）", "our", ["we", "their"]),
+    P(19, "its", "The cat is here. ___ bed is here.", "Its", ["It's"]),
+    P(19, "mine", "This is my pen. This pen is ___.", "mine", ["my", "me"]),
   ];
 
   // ================= 全局数值（grammar.js 读这里，别处不写死） =================
@@ -1220,6 +2030,9 @@ LEVELS.push({
   // ================= 收尾：给每道题生成 id；校验放在 tools/test-grammar.js =================
   LEVELS.forEach((lv) => lv.bank.forEach((it, i) => ((it.id = "L" + lv.id + "." + (i + 1)), (it.lv = lv.id))));
   PLACEMENT.forEach((it, i) => (it.id = "P" + it.lv + "." + ((i % 3) + 1)));
+  const ORDER = [].concat(...STAGES.map((sg) => sg.levels));
+  const BY_LEVEL = {};
+  LEVELS.forEach((lv) => (BY_LEVEL[lv.id] = lv));
   const BY_ID = {};
   LEVELS.forEach((lv) => lv.bank.forEach((it) => (BY_ID[it.id] = it)));
   PLACEMENT.forEach((it) => (BY_ID[it.id] = it));
@@ -1231,7 +2044,9 @@ LEVELS.push({
     LEVELS,
     PLACEMENT,
     RULES,
-    level: (n) => LEVELS[n - 1] || null,
+    ORDER, // 路线图顺序（按 STAGES 展开的关 id）；排课、判定、显示都按它，不按 id 大小
+    level: (n) => BY_LEVEL[n] || null, // 按编号查表（编号不再等于数组下标）
+    noOf: (n) => ORDER.indexOf(n) + 1, // 路线图上显示的第几关（0 = 不在路线图里）
     byId: (id) => BY_ID[id] || null,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = G.GrammarData;
