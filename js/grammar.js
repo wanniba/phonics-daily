@@ -90,7 +90,7 @@
     solid: "记牢",
     relearn: "要再练",
   };
-  const CHOICE = { c2: 1, c3: 1, qa: 1, ord: 1 }; // 能判对错的题型（speak / find 由家长判）
+  const CHOICE = { c2: 1, c3: 1, qa: 1, ord: 1, nm: 1, gp: 1 }; // 能判对错的题型（speak / find 由家长判）
   // 有内容的关，按路线图顺序（D.ORDER）排；「当前关」「前面的关」都按这个顺序，不按编号大小
   const readyLevels = () => D.ORDER.map((id) => D.level(id)).filter((l) => l && l.ready);
   function blankLevel() {
@@ -180,12 +180,13 @@
       let sh = shuffle(words, r),
         n = 0;
       while (sh.join(" ") === it.a && n++ < 20) sh = shuffle(words, r);
-      return Object.assign(base, { words: sh, ans: it.a });
+      return Object.assign(base, { words: sh, ans: it.a, parts: it.parts || null, vn: it.vn || null });
     }
     if (it.k === "speak") return Object.assign(base, { model: it.a });
     if (it.k === "find") return base;
     const opts = shuffle([it.a].concat(it.w), r);
-    return Object.assign(base, { opts, a: opts.indexOf(it.a) });
+    const extra = it.parts ? { parts: it.parts, at: it.at, gap: it.gap, vn: it.vn, sub: it.k } : {}; // 骨架关的 nm / gp：按块画句子，选项判对错与普通三选一完全一样
+    return Object.assign(base, extra, { kind: it.parts ? "c3" : it.k, opts, a: opts.indexOf(it.a) });
   }
   function learnCards(level, type, first) {
     const src = level.learn[type] || level.learn["练熟"] || [];
@@ -210,6 +211,7 @@
   }
 
   // 从一关的题库里挑 n 道：先不重复本套已用 / 失败版本用过的，再优先没见过的、本套该用的组
+  const slotKind = (it) => (it.k === "nm" || it.k === "gp" ? "c3" : it.k); // 骨架关的 nm / gp 是三选一，占 c3 的位
   function pickOwn(level, st, groups, kinds, used, r) {
     const seen = new Set(st.seen),
       prev = new Set(st.prev);
@@ -236,7 +238,7 @@
         const want = kinds[out.length];
         let pick = null;
         for (const t of tiers) {
-          pick = t.find((it) => ok(it) && it.k === want);
+          pick = t.find((it) => ok(it) && slotKind(it) === want);
           if (pick) break;
         }
         if (!pick) for (const t of tiers) if ((pick = t.find(ok))) break;

@@ -13,7 +13,7 @@
  * on / in / under：东西与容器的遮挡关系各不相同——
  *   on = 东西整个在容器上面，容器盖着；in = 容器开口、东西下半截被前壁挡住；
  *   under = 容器被垫高，东西整个在下面的空当里。
- * 单数画 1 个，复数画 3 个（cats-three 恰好 3，boxes-two 恰好 2）。
+ * 单数画 1 个，复数画 3 个（cats-three 恰好 3，boxes-two 恰好 2）；第 21 关数数图：balls-four 4、dogs-three 3、birds-two 2。
  *
  * ==== 区域 ====
  * 令牌与绘图小函数 → 零件（kid / cat / dog / bird / tree / pen / book / bag / box / ball / bed / desk / car / egg / bus …）
@@ -257,7 +257,25 @@
   }
   function ball(col, r) {
     r = r || 20;
-    return C(0, -r, r, col) + P("M" + -r * 0.68 + " " + -r * 1.2 + "Q" + -r * 0.55 + " " + -r * 1.62 + " " + -r * 0.1 + " " + -r * 1.72, null, { s: "card", w: r * 0.16 });
+    return (
+      C(0, -r, r, col) +
+      P(
+        "M" +
+          -r * 0.68 +
+          " " +
+          -r * 1.2 +
+          "Q" +
+          -r * 0.55 +
+          " " +
+          -r * 1.62 +
+          " " +
+          -r * 0.1 +
+          " " +
+          -r * 1.72,
+        null,
+        { s: "card", w: r * 0.16 },
+      )
+    );
   }
   // 床：宽 ±64，床板离地 44（猫能钻进去），床头 / 床尾落地
   function bed() {
@@ -646,6 +664,121 @@
         at(160, 180, 1.1, desk() + at(0, -64, 0.8, book("say"))),
     ],
   };
+
+  // —— 第 20 关（方位：next to / behind / in front of / between）
+  // 画法：next to = 同一条地线、并排、不遮挡；behind = 东西在盒子后面（脚线更高、被盒子遮住一半，从旁边露出来）；
+  // in front of = 东西在盒子前面（脚线更低、更大、盖住盒子下半截）；between = 左右各一个盒子、东西在正中间。
+  const boxAt = (x, y, s, w, h) =>
+    shadow(x, y + 2, (w * s) / 2 + 6) + at(x, y, s, boxClosed(w, h));
+  const NEXT_BOX = (obj) => boxAt(100, 182, 1.3, 90, 56) + obj;
+  const BEHIND_BOX = (obj) => obj + boxAt(150, 184, 1.3, 100, 50);
+  const FRONT_BOX = (obj) => boxAt(160, 150, 1.1, 90, 56) + obj;
+  const BETWEEN_BOX = (obj) =>
+    boxAt(62, 182, 1, 90, 70) + boxAt(258, 182, 1, 90, 70) + obj;
+  Object.assign(SCENES, {
+    "ball-next-to-box": [
+      "球在盒子旁边",
+      () => NEXT_BOX(shadow(240, 182, 28) + at(240, 182, 1.3, ball("say", 19))),
+    ],
+    "ball-behind-box": [
+      "球在盒子后面",
+      () => BEHIND_BOX(at(200, 164, 1.6, ball("say", 19))),
+    ],
+    "ball-in-front-of-box": [
+      "球在盒子前面",
+      () =>
+        FRONT_BOX(shadow(165, 192, 34) + at(165, 192, 1.5, ball("say", 19))),
+    ],
+    "ball-between-boxes": [
+      "球在两个盒子中间",
+      () =>
+        BETWEEN_BOX(shadow(160, 182, 28) + at(160, 182, 1.4, ball("say", 19))),
+    ],
+    "cat-next-to-box": [
+      "猫在盒子旁边",
+      () => NEXT_BOX(shadow(232, 182, 44) + at(232, 182, 1.5, cat())),
+    ],
+    "cat-behind-box": [
+      "猫在盒子后面",
+      () => BEHIND_BOX(at(215, 164, 1.6, cat())),
+    ],
+    "cat-in-front-of-box": [
+      "猫在盒子前面",
+      () => FRONT_BOX(shadow(150, 192, 52) + at(150, 192, 1.6, cat())),
+    ],
+    "cat-between-boxes": [
+      "猫在两个盒子中间",
+      () => BETWEEN_BOX(shadow(145, 182, 46) + at(145, 182, 1.4, cat())),
+    ],
+    "dog-next-to-box": [
+      "狗在盒子旁边",
+      () => NEXT_BOX(shadow(232, 182, 48) + at(232, 182, 1.4, dog())),
+    ],
+    "dog-in-front-of-box": [
+      "狗在盒子前面",
+      () => FRONT_BOX(shadow(150, 192, 54) + at(150, 192, 1.5, dog())),
+    ],
+  });
+
+  // —— 第 21 关（How many 数数）：每张图恰好画 N 个，数量一眼数得清（球 4、狗 3、鸟 2）
+  Object.assign(SCENES, {
+    "balls-four": [
+      "四个球",
+      () =>
+        [48, 125, 202, 279]
+          .map((x) => shadow(x, 176, 28) + at(x, 176, 1.3, ball("say", 19)))
+          .join(""),
+    ],
+    "dogs-three": [
+      "三只狗",
+      () =>
+        [70, 160, 250]
+          .map((x) => shadow(x, 176, 40) + at(x, 176, 1.1, dog()))
+          .join(""),
+    ],
+    "birds-two": [
+      "两只鸟",
+      () =>
+        [100, 220]
+          .map((x) => shadow(x, 176, 34) + at(x, 176, 2.4, bird()))
+          .join(""),
+    ],
+  });
+
+  // —— 第 22 关（样子：大 / 小 / 颜色）
+  // 画法：大 = 东西占满画面（和 cat-big 同比例）；小 = 同一种东西缩到约 1/2.5、孤零零放在地面上；颜色整个球涂同一种令牌色。
+  Object.assign(SCENES, {
+    "dog-big": [
+      "一只大狗",
+      () => shadow(160, 178, 110) + at(160, 178, 2.3, dog()),
+    ],
+    "dog-small": [
+      "一只小狗",
+      () => shadow(160, 178, 30) + at(160, 178, 0.9, dog()),
+    ],
+    "cat-small": [
+      "一只小猫",
+      () => shadow(160, 178, 28) + at(160, 178, 0.9, cat()),
+    ],
+    "ball-small": [
+      "一个小小的蓝色的球",
+      () => shadow(160, 178, 12) + at(160, 177, 0.8, ball("phon")),
+    ],
+    "ball-green": [
+      "一个绿色的球",
+      () => shadow(160, 176, 40) + at(160, 176, 3.1, ball("doneLine")),
+    ],
+    "ball-yellow": [
+      "一个黄色的球",
+      () => shadow(160, 176, 40) + at(160, 176, 3.1, ball("gold")),
+    ],
+  });
+
+  // —— 第 23 关（句子骨架①）：只新增「一个小孩」一张图（dog-small 沿用第 22 关的那张）
+  // 画法：kid-one = 一个孩子站在正中、不指也不挠头。
+  Object.assign(SCENES, {
+    "kid-one": ["一个小孩站着，笑", () => shadow(160, 184, 46) + at(160, 184, 1.5, kid())],
+  });
 
   G.GrammarScenes = {
     svg: (id) => (SCENES[id] ? frame(SCENES[id][0], SCENES[id][1]()) : ""),

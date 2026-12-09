@@ -1,6 +1,7 @@
 /* grammar-data.js —— 「语法」模块的内容数据（唯一内容来源，内容依据 ../english/grammar-summary.md）
- * 负责：路线图（3 段 19 关；17～19 是后补的代词三关，显示顺序由 STAGES 定）、第 1 段 9 关的题库 / 例句卡 / 规则卡 / 错因标签表、摸底 18 题、场景标识清单、全局数值（RULES）。
- * 不负责：排课与判定（grammar.js）、界面（还没做）、存储（grammar.js）。第 2、3 段只登记 id 与标题（ready:false）。
+ * 负责：路线图（4 段 40 关；编号 1～16 是原有的关，17～40 是后补的新关，显示顺序只由 STAGES 定）、已写内容的 13 关（1～6、17～23）的题库 / 例句卡 / 规则卡 / 错因标签表、摸底 39 题、场景标识清单、全局数值（RULES）。
+ * 不负责：排课与判定（grammar.js）、界面（grammar-ui.js）、存储（grammar.js）。其余 27 关只登记 id 与标题（ready:false，在下面的 PLAN 里）。
+ * 段：第 1 段 13 关（1, 17, 2, 3, 4, 5, 20, 6, 18, 19, 21, 22, 23）· 第 2 段 7 关 · 第 3 段 9 关 · 第 4 段「以前和以后」11 关（30～40）。
  *
  * ==== 数据格式 ====
  * 关（level）：{ id, title, sub, stage, ready,
@@ -13,10 +14,14 @@
  * 卡（card）：
  *   学习卡  E(...) 例句卡 {t:"ex", en, mark, zh, scene, p}（mark = 要标色的词）   R(...) 规则卡 {t:"rule", title, body, memo, p}
  *   题卡    由题库里的题生成：二选一 c2 / 三选一 c3 / 排句子 ord / 问答配对 qa / 开口说 speak / 找句子 find
- * 题（bank 里的一项）：{ k:"c2|c3|ord|qa|speak|find", tag, g, q, a, w, scene, p }
+ * 题（bank 里的一项）：{ k:"c2|c3|ord|qa|speak|find|nm|gp", tag, g, q, a, w, scene, p }
  *   c2 / c3 / qa：q = 题干（___ 是空），a = 唯一正确答案，w = 干扰项（c2 一个，c3 两个，qa 两个）；界面里选项顺序由 grammar.js 洗牌
  *   ord：a = 完整正确句子（空格分词；标点跟在词后），界面里把词打乱让孩子排；q 固定「把词排成一句话」
- *   speak：q = 给孩子的指令，a = 示范句（说错那句时 App 念一遍），家长判；find：q = 指令（在读过的书里找），家长判
+ *   nm（「这块叫什么」，句子骨架关专用）：整句灰色，第 at 块描金边，选这块的成分名；q = 整句，a = 名称，w = 另外两个名称（三选一），parts = 句子的块 [[文字, 成分],…]，at = 被点亮的块的下标
+   gp（「这句少了哪一块」，句子骨架关专用）：第 gap 块是虚线空格，选缺的成分名；q = 整句（缺的那块写 ___），其余同 nm
+   成分：s 主语 / v 系动词（vn:"谓语" 时叫谓语）/ o 宾语 / c 表语（宾补同色）；一道 nm / gp 的三个选项里不许同时出现「系动词」和「谓语」（它们是同一块，会有两个对的）
+   骨架关的 ord 多一个 parts（排对后按块上色）；骨架关的例句卡多 parts / vn（按块上色并写名称），规则卡多 blocks / eg（三块公式 + 一句例子）
+   speak：q = 给孩子的指令，a = 示范句（说错那句时 App 念一遍），家长判；find：q = 指令（在读过的书里找），家长判
  *   tag = 错因标签（必须在该关 tags 里）；g = 组号（1 起，供 pools 选）；scene = 场景标识（必须在下面 SCENES 里）；
  *   p = 这一题的「家长这样说」，不写就用 tags[tag].p
  * 摸底 PLACEMENT：每关 3 题，格式同 c2 / c3，多一个 lv（关号）。id 形如 P<关号>.<序号>。
@@ -80,6 +85,30 @@
     "bag-under-desk": "包在桌子下面",
     "dog-in-box": "狗在盒子里",
     "book-on-desk": "书在桌子上",
+    // —— 第 20 关（next to / behind / in front of / between）
+    "ball-next-to-box": "球在盒子旁边（并排）",
+    "ball-behind-box": "球在盒子后面（被盒子挡住一半）",
+    "ball-in-front-of-box": "球在盒子前面（更靠近孩子，盖住盒子下半截）",
+    "ball-between-boxes": "球在两个盒子中间",
+    "cat-next-to-box": "猫在盒子旁边",
+    "cat-behind-box": "猫在盒子后面",
+    "cat-in-front-of-box": "猫在盒子前面",
+    "cat-between-boxes": "猫在两个盒子中间",
+    "dog-next-to-box": "狗在盒子旁边",
+    "dog-in-front-of-box": "狗在盒子前面",
+    // —— 第 21 关（How many 数数）
+    "balls-four": "四个球",
+    "dogs-three": "三只狗",
+    "birds-two": "两只鸟",
+    // —— 第 22 关（样子：大 / 小 / 颜色；cat-big、ball-blue 沿用第 2 关的图）
+    "dog-big": "一只大狗",
+    "dog-small": "一只小狗",
+    "cat-small": "一只小猫",
+    "ball-small": "一个小小的蓝色的球",
+    "ball-green": "一个绿色的球",
+    "ball-yellow": "一个黄色的球",
+    // —— 第 23 关（句子骨架①：主语 + 系动词 + 表语；dog-small / cat-big 沿用第 22 / 2 关的图）
+    "kid-one": "一个小孩站着，笑",
   };
 
   // ==== 构造函数：把一道题写成一行 ====
@@ -91,6 +120,39 @@
   const E = (en, mark, zh, p, scene) => ({ t: "ex", en, mark, zh, p, scene: scene || null });
   const R = (title, body, memo, p) => ({ t: "rule", title, body, memo, p });
   const WHICH = "哪一句是对的？";
+
+  // ---- 句子骨架关（23）用的构造函数：句子写成「块 = 成分」，块之间用 " | " 隔开，标点跟在最后一块后面 ----
+  // 例：SK("Tom=s | is=v | a boy.=c") → [["Tom","s"],["is","v"],["a boy.","c"]]；s 主语 / v 系动词（谓语）/ o 宾语 / c 表语
+  const NAMES = { s: "主语", v: "系动词", o: "宾语", c: "表语" };
+  const SK = (str) => str.split(" | ").map((x) => [x.slice(0, x.lastIndexOf("=")), x.slice(x.lastIndexOf("=") + 1)]);
+  const skEn = (parts) => parts.map((p) => p[0]).join(" ");
+  const roleName = (role, vn) => (role === "v" ? vn || NAMES.v : NAMES[role]);
+  const otherNames = (role, vn) => ["s", "v", "c"].filter((r) => r !== role).map((r) => roleName(r, vn));
+  const withBlank = (parts, i) => parts.map((p, k) => (k === i ? "___" + (p[0].match(/[.?!]+$/) || [""])[0] : p[0])).join(" ");
+  // 这块叫什么：vn 取 "谓语" 时，选项里的 v 叫谓语（选项里不会同时出现两个名字）
+  const NM = (tag, g, str, at, vn, scene, p) => {
+    const parts = SK(str);
+    return { k: "nm", tag, g, q: skEn(parts), a: roleName(parts[at][1], vn), w: otherNames(parts[at][1], vn), scene: scene || null, p: p || null, parts, at, vn: vn || NAMES.v };
+  };
+  // 这句少了哪一块
+  const GP = (tag, g, str, gap, vn, scene, p) => {
+    const parts = SK(str);
+    return { k: "gp", tag, g, q: withBlank(parts, gap), a: roleName(parts[gap][1], vn), w: otherNames(parts[gap][1], vn), scene: scene || null, p: p || null, parts, gap, vn: vn || NAMES.v };
+  };
+  // 排句子（排对后按块上色）
+  const OS = (tag, g, str, scene, p) => Object.assign(O(tag, g, skEn(SK(str)), scene, p), { parts: SK(str), vn: NAMES.v });
+  // 例句卡（按块上色、写名称）；规则卡（三块公式：blocks = [[成分, 一句小白话],…]，eg = 一句例子）
+  const ES = (str, zh, p, scene, vn) => ({ t: "ex", en: skEn(SK(str)), mark: "", zh, p, scene: scene || null, parts: SK(str), vn: vn || NAMES.v });
+  const RS = (title, blocks, eg, p, vn) => ({
+    t: "rule",
+    title,
+    body: blocks.map((b) => roleName(b[0], vn)).join(" + "),
+    memo: blocks.map((b) => b[1]).join(" / "),
+    p,
+    blocks,
+    eg: SK(eg),
+    vn: vn || NAMES.v,
+  });
 
   const LEVELS = [];
 
@@ -1950,28 +2012,1748 @@ LEVELS.push({
     ],
   });
 
-    // ================= 第 2、3 段：只登记 id 与标题（没有内容，路线图上显示「没学」） =================
+  // ================= 第 20 关 · 更多方位：next to / behind / in front of / between（路线图排在第 5 关后面） =================
+  // 编号 20 是后补的新关（老 1～19 不动）；路线图顺序由 STAGES 决定。这一段只用 am / is / are，不出现动作词。
+  // 用到的人称 / 物主只有 it 和 my（第 5 关已学），不用 his / her。
+  LEVELS.push({
+    id: 20,
+    title: "方位：next to / behind / in front of / between",
+    sub: "旁边、后面、前面、中间",
+    stage: 1,
+    ready: true,
+    tags: {
+      nx: {
+        label: "next to（旁边）没选对",
+        p: "问：「两样东西是并排挨着的吗？并排、挨着，就是 next to。」让他用两只手比一比。",
+      },
+      bh: {
+        label: "behind（后面）和别的方位混",
+        p: "问：「哪一个被挡住了？被挡在后面的那个，用 behind。」",
+      },
+      fr: {
+        label: "in front of（前面）和别的方位混",
+        p: "问：「哪一个站在前头、挡着另一个？站在前头的，用 in front of。」",
+      },
+      bt: {
+        label: "between（中间）没选对 / 少了 and",
+        p: "问：「它是不是夹在两个东西中间？夹在中间用 between，后面要说两个东西，中间用 and 连起来。」",
+      },
+      form: {
+        label: "next to / in front of 写成了别的样子（少词 / 词不对）",
+        p: "问：「这个短语是三个词（in front of）还是两个词（next to）？」让他把整个短语念一遍再选。",
+      },
+      qa: {
+        label: "问和答对不上",
+        p: "问：「问的是 Where（哪里），回答就要说『在哪里』：It's next to / behind / in front of / between …」",
+      },
+      mix: {
+        label: "新方位和 in / on / under 混",
+        p: "问：「是在盒子里面、上面、下面，还是旁边、后面、前面？先看东西离盒子哪一边。」",
+      },
+    },
+    sets: ["认识", "练熟", "变一变", "变一变2", "混着练", "过关"],
+    pools: {
+      认识: [1],
+      练熟: [1],
+      变一变: [2],
+      变一变2: [3],
+      混着练: [2, 3, 4],
+      补练: [1, 2, 3],
+      过关: [1, 2, 3, 4],
+    },
+    learn: {
+      认识: [
+        E(
+          "The ball is next to the box.",
+          "next to",
+          "球在盒子旁边",
+          "「球和盒子是并排挨着的吗？」",
+          "ball-next-to-box",
+        ),
+        E(
+          "The cat is behind the box.",
+          "behind",
+          "猫在盒子后面",
+          "「哪个被挡住了一半？」",
+          "cat-behind-box",
+        ),
+        E(
+          "The dog is in front of the box.",
+          "in front of",
+          "狗在盒子前面",
+          "「狗和盒子，哪个离我们更近？」",
+          "dog-in-front-of-box",
+        ),
+        R(
+          "next to · behind · in front of",
+          "next to：在旁边（并排）　　behind：在后面（被挡住）　　in front of：在前面（挡着别人）",
+          "next to 肩并肩；behind 躲在后面；in front of 站在前头（三个词连着念）",
+          "「拿一样东西，放在盒子旁边、后面、前面，让他一个一个说出来。」他说完再翻这张",
+        ),
+      ],
+      练熟: [
+        E(
+          "The cat is next to the box.",
+          "next to",
+          "猫在盒子旁边",
+          "「猫和盒子是并排的吗？」",
+          "cat-next-to-box",
+        ),
+        E(
+          "The ball is in front of the box.",
+          "in front of",
+          "球在盒子前面",
+          "「球和盒子，哪个更靠近我们？」",
+          "ball-in-front-of-box",
+        ),
+      ],
+      变一变: [
+        E(
+          "The ball is between the two boxes.",
+          "between",
+          "球在两个盒子中间",
+          "「球在几个盒子的中间？」",
+          "ball-between-boxes",
+        ),
+        R(
+          "between … and …",
+          "between A and B：在 A 和 B 中间　　一定有两个东西，中间用 and 连起来",
+          "between 是「夹在两个东西中间」，两个东西之间用 and",
+          "「让他站在两个人中间，说：I am between … and …（用名字）」",
+        ),
+      ],
+      变一变2: [
+        E(
+          "Where is the cat? — It's behind the box.",
+          "behind",
+          "猫在哪里？——在盒子后面",
+          "「问地方，回答是哪个词？」",
+          "cat-behind-box",
+        ),
+        R(
+          "问地方，答地方",
+          "Where is …? — It's next to / behind / in front of / between …　　以前学的 in / on / under 也一样用",
+          "问 Where，答的是「在哪里」；位置词放在名词前面",
+          "「他问 Where is my pen? 你把笔放在盒子后面，他怎么答？」",
+        ),
+      ],
+      混着练: [
+        E(
+          "Tom is between Amy and Sam.",
+          "between",
+          "汤姆在艾米和山姆中间",
+          "「谁在中间？两边是谁？」",
+          null,
+        ),
+        E(
+          "Where is the dog? — It's next to the box.",
+          "next to",
+          "狗在哪里？——在盒子旁边",
+          "「狗和盒子是什么关系？」",
+          "dog-next-to-box",
+        ),
+      ],
+    },
+    bank: [
+      // g1 认识 / 练熟：next to / behind / in front of（看图选；反过来说；写法；排句子）
+      C(
+        "nx",
+        1,
+        "The ball is ___ the box.",
+        "next to",
+        ["behind", "in front of"],
+        "ball-next-to-box",
+      ),
+      C(
+        "bh",
+        1,
+        "The ball is ___ the box.",
+        "behind",
+        ["next to", "in front of"],
+        "ball-behind-box",
+      ),
+      C(
+        "fr",
+        1,
+        "The ball is ___ the box.",
+        "in front of",
+        ["next to", "behind"],
+        "ball-in-front-of-box",
+      ),
+      C(
+        "nx",
+        1,
+        "The cat is ___ the box.",
+        "next to",
+        ["behind", "in front of"],
+        "cat-next-to-box",
+      ),
+      C(
+        "bh",
+        1,
+        "The cat is ___ the box.",
+        "behind",
+        ["next to", "in front of"],
+        "cat-behind-box",
+      ),
+      C(
+        "fr",
+        1,
+        "The cat is ___ the box.",
+        "in front of",
+        ["next to", "behind"],
+        "cat-in-front-of-box",
+      ),
+      C(
+        "nx",
+        1,
+        "The dog is ___ the box.",
+        "next to",
+        ["behind", "in front of"],
+        "dog-next-to-box",
+      ),
+      C(
+        "fr",
+        1,
+        "The dog is ___ the box.",
+        "in front of",
+        ["next to", "behind"],
+        "dog-in-front-of-box",
+      ),
+      C(
+        "bh",
+        1,
+        "The ball is behind the box. The box is ___ the ball.",
+        "in front of",
+        ["behind", "next to"],
+        "ball-behind-box",
+      ),
+      C(
+        "fr",
+        1,
+        "The ball is in front of the box. The box is ___ the ball.",
+        "behind",
+        ["in front of", "next to"],
+        "ball-in-front-of-box",
+      ),
+      C("nx", 1, "Amy is next to Tom. Tom is ___ Amy.", "next to", [
+        "behind",
+        "in front of",
+      ]),
+      C(
+        "bh",
+        1,
+        "The cat is behind the dog. The dog is ___ the cat.",
+        "in front of",
+        ["behind", "next to"],
+      ),
+      C(
+        "nx",
+        1,
+        WHICH,
+        "The ball is next to the box.",
+        ["The ball is next the box."],
+        "ball-next-to-box",
+      ),
+      C(
+        "fr",
+        1,
+        WHICH,
+        "The cat is in front of the box.",
+        ["The cat is in front the box."],
+        "cat-in-front-of-box",
+      ),
+      C(
+        "form",
+        1,
+        "The cat is next ___ the box.",
+        "to",
+        ["of"],
+        "cat-next-to-box",
+      ),
+      C(
+        "form",
+        1,
+        "The dog is in front ___ the box.",
+        "of",
+        ["to"],
+        "dog-in-front-of-box",
+      ),
+      O("nx", 1, "The ball is next to the box.", "ball-next-to-box"),
+      O("bh", 1, "The cat is behind the box.", "cat-behind-box"),
+      O("fr", 1, "The dog is in front of the box.", "dog-in-front-of-box"),
+      // g2 变一变：between … and …
+      C(
+        "bt",
+        2,
+        "The ball is ___ the two boxes.",
+        "between",
+        ["behind", "in front of"],
+        "ball-between-boxes",
+      ),
+      C(
+        "bt",
+        2,
+        "The cat is ___ the two boxes.",
+        "between",
+        ["behind", "in front of"],
+        "cat-between-boxes",
+      ),
+      C("bt", 2, "The ball is between the box ___ the bag.", "and", [
+        "with",
+        "to",
+      ]),
+      C("bt", 2, "The cat is between the dog ___ the bird.", "and", [
+        "with",
+        "to",
+      ]),
+      C(
+        "bt",
+        2,
+        "Amy, Tom and Sam are in a line. Tom is in the middle. Tom is ___ Amy and Sam.",
+        "between",
+        ["behind", "in front of"],
+      ),
+      C(
+        "bt",
+        2,
+        "Mom, Dad and Sam are in a line. Dad is in the middle. Dad is ___ Mom and Sam.",
+        "between",
+        ["behind", "in front of"],
+      ),
+      C(
+        "bt",
+        2,
+        "The cat, the dog and the bird are in a line. The dog is in the middle. The dog is ___ the cat and the bird.",
+        "between",
+        ["behind", "in front of"],
+      ),
+      C("bt", 2, WHICH, "The ball is between the box and the bag.", [
+        "The ball is between the box the bag.",
+      ]),
+      C("bt", 2, WHICH, "Tom is between Amy and Sam.", [
+        "Tom is between Amy Sam.",
+      ]),
+      C(
+        "bt",
+        2,
+        WHICH,
+        "The cat is between the two boxes.",
+        ["The cat is between of the two boxes."],
+        "cat-between-boxes",
+      ),
+      C(
+        "nx",
+        2,
+        "The ball is between the box and the bag. The bag is ___ the ball.",
+        "next to",
+        ["between", "behind"],
+      ),
+      C("nx", 2, "Tom is between Amy and Sam. Amy is ___ Tom.", "next to", [
+        "between",
+        "behind",
+      ]),
+      O("bt", 2, "The ball is between the boxes.", "ball-between-boxes"),
+      O("bt", 2, "Tom is between Amy and Sam."),
+      O("bt", 2, "The cat is between the two boxes.", "cat-between-boxes"),
+      // g3 变一变2：Where is…? — It's …（含和 in / on / under 混着选）
+      Q(
+        "qa",
+        3,
+        "Where is the ball?",
+        "It's behind the box.",
+        ["It's next to the box.", "It's in front of the box."],
+        "ball-behind-box",
+      ),
+      Q(
+        "qa",
+        3,
+        "Where is the ball?",
+        "It's next to the box.",
+        ["It's behind the box.", "It's in front of the box."],
+        "ball-next-to-box",
+      ),
+      Q(
+        "qa",
+        3,
+        "Where is the ball?",
+        "It's in front of the box.",
+        ["It's next to the box.", "It's behind the box."],
+        "ball-in-front-of-box",
+      ),
+      Q(
+        "qa",
+        3,
+        "Where is the cat?",
+        "It's behind the box.",
+        ["It's next to the box.", "It's in front of the box."],
+        "cat-behind-box",
+      ),
+      Q(
+        "qa",
+        3,
+        "Where is the cat?",
+        "It's between the boxes.",
+        ["It's behind the boxes.", "It's in front of the boxes."],
+        "cat-between-boxes",
+      ),
+      Q(
+        "qa",
+        3,
+        "Where is the dog?",
+        "It's next to the box.",
+        ["It's behind the box.", "It's in front of the box."],
+        "dog-next-to-box",
+      ),
+      Q(
+        "qa",
+        3,
+        "Where is the ball?",
+        "It's between the boxes.",
+        ["It's behind the boxes.", "It's in front of the boxes."],
+        "ball-between-boxes",
+      ),
+      C(
+        "mix",
+        3,
+        "Where is the ball? — It's ___ the box.",
+        "in",
+        ["behind", "next to"],
+        "ball-in-box",
+      ),
+      C(
+        "mix",
+        3,
+        "Where is the ball? — It's ___ the box.",
+        "on",
+        ["in front of", "next to"],
+        "ball-on-box",
+      ),
+      C(
+        "mix",
+        3,
+        "Where is the ball? — It's ___ the box.",
+        "under",
+        ["behind", "next to"],
+        "ball-under-box",
+      ),
+      C(
+        "mix",
+        3,
+        "Where is the dog? — It's ___ the box.",
+        "in",
+        ["in front of", "next to"],
+        "dog-in-box",
+      ),
+      O("qa", 3, "Where is the ball?"),
+      O("bh", 3, "It's behind the box.", "ball-behind-box"),
+      O("bt", 3, "It's between the boxes.", "ball-between-boxes"),
+      // g4 混着练
+      C(
+        "fr",
+        4,
+        "The bag is behind the desk. The desk is ___ the bag.",
+        "in front of",
+        ["behind", "next to"],
+      ),
+      C(
+        "bh",
+        4,
+        "The bird is in front of the tree. The tree is ___ the bird.",
+        "behind",
+        ["in front of", "next to"],
+      ),
+      C(
+        "nx",
+        4,
+        "The bed is next to the desk. The desk is ___ the bed.",
+        "next to",
+        ["behind", "in front of"],
+      ),
+      C(
+        "bt",
+        4,
+        "The desk is between the bed and the box. The bed is ___ the desk.",
+        "next to",
+        ["between", "behind"],
+      ),
+      C(
+        "bt",
+        4,
+        "The bag is in the middle. It is ___ the bed and the desk.",
+        "between",
+        ["behind", "in front of"],
+      ),
+      C("nx", 4, WHICH, "The bed is next to the desk.", [
+        "The bed is next the desk.",
+      ]),
+      C("fr", 4, WHICH, "The bag is in front of the bed.", [
+        "The bag is in front the bed.",
+      ]),
+      C("bh", 4, WHICH, "The cat is behind the desk.", [
+        "The cat behind is the desk.",
+      ]),
+      C(
+        "fr",
+        4,
+        "Where is the ball? — It's ___ the box.",
+        "in front of",
+        ["on", "in"],
+        "ball-in-front-of-box",
+      ),
+      C(
+        "bh",
+        4,
+        "Where is the cat? — It's ___ the box.",
+        "behind",
+        ["in", "under"],
+        "cat-behind-box",
+      ),
+      C(
+        "nx",
+        4,
+        "Where is the dog? — It's ___ the box.",
+        "next to",
+        ["in", "on"],
+        "dog-next-to-box",
+      ),
+      C("form", 4, "The bag is in front ___ the desk.", "of", ["to"]),
+      O("nx", 4, "The bed is next to the desk."),
+      // 开口说 / 找句子
+      S(
+        "nx",
+        "把一个杯子放在书旁边，说：杯子在书旁边。",
+        "The cup is next to the book.",
+        "并排挨着，用 next to。放三次，每次换一样东西。",
+      ),
+      S(
+        "bh",
+        "把一辆玩具车藏到盒子后面，说：车在盒子后面。",
+        "The car is behind the box.",
+        "看不全、被挡住的那个，用 behind。",
+      ),
+      S(
+        "fr",
+        "把书放在书包前面，说：书在书包前面。",
+        "The book is in front of the bag.",
+        "站在前头的，用 in front of，三个词连着说。",
+      ),
+      S(
+        "bt",
+        "把球放在两个盒子中间，说：球在两个盒子中间。",
+        "The ball is between the two boxes.",
+        "两边各一个，中间的用 between。",
+      ),
+      F(
+        "nx",
+        "在读过的书里，找一句里有 next to 的话。",
+        "看说的是哪两样东西并排。",
+      ),
+      F(
+        "bh",
+        "在读过的书里，找一句里有 behind 或 in front of 的话。",
+        "问他：哪个在前面，哪个在后面？",
+      ),
+      F(
+        "bt",
+        "在读过的书里，找一句里有 between 的话。",
+        "看 between 后面是不是跟了两个东西。",
+      ),
+    ],
+  });
+// ================= 第 21 关 · 问一问：What / Who / How old / How many / Which（路线图排在第 19 关后面） =================
+// 编号 21 是后补的新关；路线图顺序由 STAGES 决定。第 1 段规矩：只用 am / is / are，不出现动作词，所以问句都是 be 句。
+// How many 只教「How many + 复数 + are here?」和答法（Three cats.），不出现 there is / there are（那是第 8 关）。
+// 这一关排在第 5、6、18、19 关之后：where、whose、my / your / his / her 都已学，可用，放进「混着练」。
+// 唯一答案：疑问词填空的干扰项一律挑「放进去一定不通」的，不放会引起歧义的词（问人的题不放 What、问年纪的题不放 Who 当唯一干扰时看答句是否写了 years old）。
+LEVELS.push({
+  id: 21,
+  title: "问一问：What / Who / How old / How many / Which",
+  sub: "是什么、是谁、几岁、几个、哪一个",
+  stage: 1,
+  ready: true,
+  tags: {
+    wh: {
+      label: "What（问东西）没选对",
+      p: "问：「问的是一样东西，还是一个人？问东西用 What。」让他指着东西问一遍 What is this?",
+    },
+    who: {
+      label: "Who（问人）没选对",
+      p: "问：「问的是不是一个人？问人、问『是谁』用 Who，答的是名字或 my mom 这样的话。」",
+    },
+    age: {
+      label: "How old（问几岁）没选对",
+      p: "问：「答的是一个数字、几岁吗？问几岁用 How old，后面跟 are / is。」",
+    },
+    hm: {
+      label: "How many（问几个）没选对 / 后面的东西没加 s",
+      p: "问：「问的是『有几个』吗？How many 后面的东西要说好几个，要加 s。」让他先数一数再答。",
+    },
+    wc: {
+      label: "Which（哪一个）没选对",
+      p: "问：「是不是在说出来的几样里挑一个？挑一个用 Which。」让他拿两样东西，指着问 Which is …?",
+    },
+    form: {
+      label: "问句的词序不对（疑问词后面要先放 is / are）",
+      p: "问：「疑问词后面先放 is 还是 are，再放别的？What is this? 不是 What this is?」让他把整句念一遍再选。",
+    },
+    qa: {
+      label: "问和答对不上",
+      p: "问：「问的是什么？问人，答人；问几岁，答数字；问几个，答数字加东西。」先把问句念一遍，再选答句。",
+    },
+    mix: {
+      label: "和 Where / Whose 混",
+      p: "问：「问的是在哪里（Where）、是谁的（Whose），还是别的？先看答句说的是什么。」",
+    },
+  },
+  sets: ["认识", "练熟", "变一变", "变一变2", "混着练", "过关"],
+  pools: {
+    认识: [1],
+    练熟: [1],
+    变一变: [2],
+    变一变2: [3],
+    混着练: [2, 3, 4],
+    补练: [1, 2, 3],
+    过关: [1, 2, 3, 4],
+  },
+  learn: {
+    认识: [
+      E(
+        "What is this? — It's a bus.",
+        "What",
+        "这是什么？——是一辆公共汽车",
+        "「问的是东西，还是人？」",
+        "bus-one",
+      ),
+      E(
+        "Who is she? — She is my mom.",
+        "Who",
+        "她是谁？——她是我妈妈",
+        "「问的是人，还是东西？」",
+        null,
+      ),
+      E(
+        "How old are you? — I am eight.",
+        "How old",
+        "你几岁了？——我八岁",
+        "「问的是年纪，答的是一个数字」",
+        null,
+      ),
+      R(
+        "What · Who · How old",
+        "What：是什么（问东西）　　Who：是谁（问人）　　How old：几岁（问年纪）",
+        "What 问东西，Who 问人，How old 问几岁；is / are 紧跟在疑问词后面",
+        "「指着家里一样东西、一个人，让他各问一句，你来答」他问完再翻这张",
+      ),
+    ],
+    练熟: [
+      E(
+        "What are these? — They are pens.",
+        "What are",
+        "这些是什么？——是笔",
+        "「好几样东西，问句里用 is 还是 are？」",
+        "pens-near",
+      ),
+      E(
+        "Who are they? — They are my friends.",
+        "Who are",
+        "他们是谁？——是我的朋友",
+        "「好几个人，问句里用 is 还是 are？」",
+        null,
+      ),
+    ],
+    变一变: [
+      E(
+        "How many cats are here? — Three cats.",
+        "How many",
+        "这里有几只猫？——三只猫",
+        "「数一数：答的是什么？」",
+        "cats-three",
+      ),
+      R(
+        "How many + 复数",
+        "How many cats are here?　　How many 后面的东西要加 s（复数）　　答：数字 + 东西，Three cats.",
+        "How many 问「几个」，后面的名词用复数；回答说数字",
+        "「桌上放几支笔，他问 How many pens are here? 你来数，他答」",
+      ),
+    ],
+    变一变2: [
+      E(
+        "Which is your bag, the red one or the blue one? — The red one.",
+        "Which",
+        "哪个是你的包，红的还是蓝的？——红的",
+        "「在说出来的两样里挑一个，用哪个词？」",
+        null,
+      ),
+      R(
+        "Which · 在几样里挑",
+        "Which：哪一个（在说出来的几样里挑）　　Which is your bag, the red one or the blue one?",
+        "Which 是「哪一个」，后面通常说出可挑的几样",
+        "「拿出两样东西，问他 Which is …? 让他指着答」",
+      ),
+    ],
+    混着练: [
+      E(
+        "How old is Tom? — He is nine.",
+        "How old",
+        "汤姆几岁？——他九岁",
+        "「问的是年纪，答的是数字」",
+        null,
+      ),
+      E(
+        "Where is my bag? — It's under the desk.",
+        "Where",
+        "我的包在哪里？——在桌子下面",
+        "「问的是地方」",
+        "bag-under-desk",
+      ),
+    ],
+  },
+  bank: [
+    // g1 认识 / 练熟：What（东西）/ Who（人）/ How old（几岁）—— 疑问词填空、词序、排句子
+    C(
+      "wh",
+      1,
+      "___ is this? — It's a bus.",
+      "What",
+      ["Who", "How old"],
+      "bus-one",
+    ),
+    C(
+      "wh",
+      1,
+      "___ is this? — It's an egg.",
+      "What",
+      ["Who", "How old"],
+      "egg-one",
+    ),
+    C(
+      "wh",
+      1,
+      "___ is this? — It's a ball.",
+      "What",
+      ["Who", "Where"],
+      "ball-blue",
+    ),
+    C(
+      "wh",
+      1,
+      "___ are these? — They are pens.",
+      "What",
+      ["Who", "How old"],
+      "pens-near",
+    ),
+    C(
+      "wh",
+      1,
+      "___ are those? — They are birds.",
+      "What",
+      ["Who", "How old"],
+      "birds-far",
+    ),
+    C("who", 1, "___ is she? — She is my mom.", "Who", ["Where", "How old"]),
+    C("who", 1, "___ is he? — He is my dad.", "Who", ["Where", "How old"]),
+    C("who", 1, "___ are they? — They are my friends.", "Who", [
+      "Where",
+      "How old",
+    ]),
+    C("who", 1, "___ is this? — This is Tom.", "Who", ["Where", "How old"]),
+    C("age", 1, "___ are you? — I am eight years old.", "How old", [
+      "Who",
+      "Where",
+    ]),
+    C("age", 1, "___ is Amy? — She is nine years old.", "How old", [
+      "Who",
+      "Where",
+    ]),
+    C("age", 1, "___ is your dad? — He is forty.", "How old", [
+      "What",
+      "Where",
+    ]),
+    C("form", 1, WHICH, "What is this?", ["What this is?"]),
+    C("form", 1, WHICH, "Who is she?", ["Who she is?"]),
+    C("form", 1, WHICH, "How old are you?", ["How old you are?"]),
+    O("wh", 1, "What is this?", "bus-one"),
+    O("who", 1, "Who is she?"),
+    O("age", 1, "How old are you?"),
+    // g2 变一变：How many + 复数、Which（在说出来的几样里挑）
+    C(
+      "hm",
+      2,
+      "How many ___ are here? — Three cats.",
+      "cats",
+      ["cat", "cates"],
+      "cats-three",
+    ),
+    C(
+      "hm",
+      2,
+      "How many ___ are here? — Two boxes.",
+      "boxes",
+      ["box", "boxs"],
+      "boxes-two",
+    ),
+    C(
+      "hm",
+      2,
+      "How many ___ are here? — Four balls.",
+      "balls",
+      ["ball"],
+      "balls-four",
+    ),
+    C(
+      "hm",
+      2,
+      "How many balls are here? — ___ balls.",
+      "Four",
+      ["Three", "Five"],
+      "balls-four",
+    ),
+    C(
+      "hm",
+      2,
+      "How many dogs are here? — ___ dogs.",
+      "Three",
+      ["Two", "Four"],
+      "dogs-three",
+    ),
+    C(
+      "hm",
+      2,
+      "How many birds are here? — ___ birds.",
+      "Two",
+      ["One", "Three"],
+      "birds-two",
+    ),
+    C(
+      "hm",
+      2,
+      "___ cats are here? — Three cats.",
+      "How many",
+      ["How old", "Who"],
+      "cats-three",
+    ),
+    C("hm", 2, "___ pens are here? — Five pens.", "How many", [
+      "How old",
+      "Who",
+    ]),
+    C(
+      "hm",
+      2,
+      WHICH,
+      "How many cats are here?",
+      ["How many cat are here?"],
+      "cats-three",
+    ),
+    C(
+      "hm",
+      2,
+      "How many cats are here? — ___",
+      "Three cats.",
+      ["Three cat."],
+      "cats-three",
+    ),
+    O("hm", 2, "How many cats are here?", "cats-three"),
+    C("wc", 2, "___ is your bag, the red one or the blue one?", "Which", [
+      "Who",
+      "How many",
+    ]),
+    C("wc", 2, "___ pen is yours, the red pen or the blue pen?", "Which", [
+      "How old",
+      "How many",
+    ]),
+    C("wc", 2, "___ book is mine, the big book or the small book?", "Which", [
+      "How old",
+      "How many",
+    ]),
+    C("wc", 2, WHICH, "Which is your bag?", ["Which your bag is?"]),
+    O("wc", 2, "Which is your bag?"),
+    // g3 变一变2：问和答配对；和 Where / Whose 混
+    Q(
+      "qa",
+      3,
+      "What is this?",
+      "It's a bus.",
+      ["She is my mom.", "I am eight."],
+      "bus-one",
+    ),
+    Q(
+      "qa",
+      3,
+      "What are these?",
+      "They are pens.",
+      ["It's a pen.", "I am eight."],
+      "pens-near",
+    ),
+    Q("qa", 3, "Who is she?", "She is my mom.", ["It's a cat.", "I am nine."]),
+    Q("qa", 3, "Who is he?", "He is my dad.", [
+      "It's a ball.",
+      "They are pens.",
+    ]),
+    Q("qa", 3, "Who are they?", "They are my friends.", [
+      "It's a bus.",
+      "I am nine.",
+    ]),
+    Q("qa", 3, "How old are you?", "I am eight.", ["I am Amy.", "It's a cat."]),
+    Q("qa", 3, "How old is Tom?", "He is nine.", [
+      "He is my friend.",
+      "It's a bus.",
+    ]),
+    Q(
+      "qa",
+      3,
+      "How many balls are here?",
+      "Four balls.",
+      ["Four ball.", "It's a ball."],
+      "balls-four",
+    ),
+    Q(
+      "qa",
+      3,
+      "Which is your bag, the red one or the blue one?",
+      "The red one.",
+      ["It's a bag.", "Two bags."],
+    ),
+    Q(
+      "qa",
+      3,
+      "Which pen is yours, the big pen or the small pen?",
+      "The big pen.",
+      ["I am eight.", "Three pens."],
+    ),
+    C(
+      "mix",
+      3,
+      "___ is my bag? — It's under the desk.",
+      "Where",
+      ["Who", "How old"],
+      "bag-under-desk",
+    ),
+    C(
+      "mix",
+      3,
+      "___ is the cat? — It's under the bed.",
+      "Where",
+      ["Who", "How old"],
+      "cat-under-bed",
+    ),
+    C("mix", 3, "___ pen is this? — It's Tom's.", "Whose", ["Who", "How many"]),
+    C("mix", 3, "___ bag is that? — It's Amy's.", "Whose", ["Who", "How old"]),
+    // g4 混着练：五个疑问词混在一起
+    C("wh", 4, "___ is your name? — My name is Amy.", "What", [
+      "Who",
+      "How old",
+    ]),
+    C("who", 4, "___ is that boy? — He is my brother.", "Who", [
+      "Where",
+      "How old",
+    ]),
+    C("age", 4, "___ is your brother? — He is six.", "How old", [
+      "What",
+      "Where",
+    ]),
+    C("hm", 4, "___ books are here? — Five books.", "How many", [
+      "How old",
+      "Who",
+    ]),
+    C("wc", 4, "___ is your cup, the white one or the green one?", "Which", [
+      "How old",
+      "How many",
+    ]),
+    C("form", 4, WHICH, "What is your name?", ["What your name is?"]),
+    C("form", 4, WHICH, "How old is your dad?", ["How old your dad is?"]),
+    C("form", 4, WHICH, "How many books are here?", [
+      "How many book are here?",
+    ]),
+    C("mix", 4, "___ is Tom? — He is next to the box.", "Where", [
+      "How old",
+      "How many",
+    ]),
+    C("mix", 4, "___ cup is this? — It's Mom's.", "Whose", ["Who", "How old"]),
+    Q("qa", 4, "What is your name?", "My name is Amy.", [
+      "I am eight.",
+      "It's a cat.",
+    ]),
+    Q("qa", 4, "How old is your dad?", "He is forty.", [
+      "He is my dad.",
+      "Four books.",
+    ]),
+    Q("qa", 4, "How many books are here?", "Five books.", [
+      "Five book.",
+      "It's a book.",
+    ]),
+    O("wh", 4, "What is your name?"),
+    // 开口说 / 找句子
+    S(
+      "wh",
+      "指着一样东西问家长：这是什么？家长答：It's a …",
+      "What is this?",
+      "问东西用 What。每次换一样东西问。",
+    ),
+    S(
+      "who",
+      "指着家里的照片问家长：这是谁？家长答：He is … / She is …",
+      "Who is this?",
+      "问人用 Who，答里要有 is。",
+    ),
+    S(
+      "age",
+      "问家长几岁了，家长说个数字回答。",
+      "How old are you?",
+      "问年纪用 How old，答：I am …",
+    ),
+    S(
+      "hm",
+      "数一数桌上的笔，问家长：这里有几支笔？",
+      "How many pens are here?",
+      "How many 后面的 pens 要加 s。",
+    ),
+    S(
+      "wc",
+      "拿出两支不同颜色的笔，问家长：哪一支是你的？",
+      "Which is your pen?",
+      "家长指着其中一支答：The … one.",
+    ),
+    F(
+      "wh",
+      "在读过的书里，找一句 What is … ? 的问句。",
+      "看问的是东西，还是人。",
+    ),
+    F(
+      "who",
+      "在读过的书里，找一句 Who is … ? 或 How old … ? 的问句。",
+      "问人用 Who，问年纪用 How old。",
+    ),
+    F(
+      "hm",
+      "在读过的书里，找一句 How many … ? 或 Which … ? 的问句。",
+      "How many 后面的名词是不是复数？",
+    ),
+  ],
+});
+  // ================= 第 22 关 · 样子：a big dog · The dog is big · and / but / or（路线图排在第 21 关后面） =================
+  // 编号 22 是后补的新关（老 1～19 不动）；路线图顺序由 STAGES 决定。这一关只用 am / is / are，不出现动作词。
+  // 形容词只用 big / small / blue / green / yellow / black / happy / tall / soft / slow / fast / old / nice；fast 在这里是形容词（很快的）。
+  // 连词题带中文意思提示「（又大又黑）」「（小，可是很快）」「（是猫还是狗？）」：and / but 单看英文有时都说得通，靠这句提示保证只有一个对的答案。
+  const OR_Q = "哪句是对的？（想问：是猫还是狗）";
+  LEVELS.push({
+    id: 22,
+    title: "样子：a big dog · The dog is big · and / but / or",
+    sub: "样子的词放哪里；and / but / or",
+    stage: 1,
+    ready: true,
+    tags: {
+      word: {
+        label: "big / small 或颜色的词没看图选对",
+        p: "问：「图里的东西是大还是小？是什么颜色？」让他先用中文说，再找对应的英文词。",
+      },
+      pos: {
+        label: "样子的词放错位置（a dog big / The dog big）",
+        p: "问：「big 说的是狗的样子。放在 a 和 dog 中间，还是放在 dog 后面？」让他把 a big dog 连着念三遍。",
+      },
+      art: {
+        label: "a 放错位置，或样子的词后面没有东西却加了 a",
+        p: "问：「a 是不是排在最前面？big 后面有没有跟东西？没有东西跟着，就不用 a。」",
+      },
+      be: {
+        label: "样子的词放在后面时漏了 is / are",
+        p: "问：「The dog big，少了哪个小词？样子的词放在后面，前面一定要有 is 或 are。」",
+      },
+      isare: {
+        label: "is / are / am 没配对",
+        p: "问：「是一个还是好几个？说我、你、他用哪个？」让他先说 I am，再说 The dog is。",
+      },
+      and: {
+        label: "and（又……又……）没用对",
+        p: "问：「两个样子都有，加在一起，用哪个词？」让他说：又大又黑。",
+      },
+      but: {
+        label: "but（可是）没用对",
+        p: "问：「小，可是很快，意思是反过来的，用哪个词？」让他说：小，可是快。",
+      },
+      or: {
+        label: "or（还是）没用对",
+        p: "问：「是猫还是狗，在两个里面选一个，用哪个词？」让他把 or 放在两个东西中间再念一遍。",
+      },
+      qa: {
+        label: "or 的问句错用 Yes / No 回答",
+        p: "问：「问的是『大还是小』，要答哪一个。能用 Yes 或 No 回答吗？」让他直接说：It's big.",
+      },
+    },
+    sets: ["认识", "练熟", "变一变", "变一变2", "混着练", "过关"],
+    pools: {
+      认识: [1],
+      练熟: [1],
+      变一变: [2],
+      变一变2: [3],
+      混着练: [2, 3, 4],
+      补练: [1, 2, 3],
+      过关: [1, 2, 3, 4],
+    },
+    learn: {
+      认识: [
+        E(
+          "This is a big dog.",
+          "big",
+          "这是一只大狗",
+          "「狗是大还是小？big 在 dog 前面还是后面？」",
+          "dog-big",
+        ),
+        E(
+          "This is a small cat.",
+          "small",
+          "这是一只小猫",
+          "「small 和 big 是反过来的两个词，哪个是小？」",
+          "cat-small",
+        ),
+        E(
+          "This is a blue ball.",
+          "blue",
+          "这是一个蓝色的球",
+          "「颜色也一样，放在 ball 前面。」",
+          "ball-blue",
+        ),
+        R(
+          "a big dog · a blue ball",
+          "a ＋ 样子的词 ＋ 东西：a big dog　a small cat　a blue ball　样子的词（形容词）放在 a 和东西中间",
+          "样子的词放在东西前面：a big dog；不说 a dog big",
+          "「让他用手指在空中点三下，念出 a、big、dog 的顺序。」",
+        ),
+      ],
+      练熟: [
+        E(
+          "This is a small dog.",
+          "small",
+          "这是一只小狗",
+          "「是 big 还是 small？」",
+          "dog-small",
+        ),
+        E(
+          "This is a green ball.",
+          "green",
+          "这是一个绿色的球",
+          "「green 放在哪里？」",
+          "ball-green",
+        ),
+      ],
+      变一变: [
+        E(
+          "The dog is big.",
+          "big",
+          "狗很大",
+          "「big 现在跑到 is 后面了，说的还是同一只狗。」",
+          "dog-big",
+        ),
+        R(
+          "The dog is big.",
+          "样子的词有两个位置：放在东西前面　a big dog　　放在 is / are 后面　The dog is big.",
+          "放前面不用 is：a big dog；放后面一定要有 is / are：The dog is big",
+          "「他说 a big dog，你让他换成 The dog is … 说一遍。」",
+        ),
+      ],
+      变一变2: [
+        E(
+          "The cat is big and black.",
+          "and",
+          "猫又大又黑",
+          "「两个样子都有，加在一起用哪个词？」",
+          "cat-big",
+        ),
+        R(
+          "and · but · or",
+          "and：又……又……（加在一起）　　but：可是（反过来）　　or：还是（二选一，常在问句里）",
+          "and 加在一起；but 反过来；or 选一个：Is it a cat or a dog?",
+          "「他想说『又大又黑』『小可是快』『是猫还是狗』，各用哪个词？」",
+        ),
+      ],
+      混着练: [
+        E(
+          "Is it a cat or a dog?",
+          "or",
+          "是猫还是狗？",
+          "「在猫和狗里面选一个，用哪个词？」",
+          "cat-small",
+        ),
+        E(
+          "The dog is small but fast.",
+          "but",
+          "狗很小，可是跑得很快",
+          "「小，可是快，意思是反过来的，用哪个词？」",
+          "dog-small",
+        ),
+      ],
+    },
+    bank: [
+      // g1 认识 / 练熟：a big dog（样子的词放在东西前面；big / small / 颜色看图选）
+      C("word", 1, "This is a ___ dog.", "big", ["small"], "dog-big"),
+      C("word", 1, "This is a ___ dog.", "small", ["big"], "dog-small"),
+      C("word", 1, "This is a ___ cat.", "big", ["small"], "cat-big"),
+      C("word", 1, "This is a ___ cat.", "small", ["big"], "cat-small"),
+      C("word", 1, "This is a ___ ball.", "small", ["big"], "ball-small"),
+      C(
+        "word",
+        1,
+        "This is a ___ ball.",
+        "blue",
+        ["green", "yellow"],
+        "ball-blue",
+      ),
+      C(
+        "word",
+        1,
+        "This is a ___ ball.",
+        "green",
+        ["blue", "yellow"],
+        "ball-green",
+      ),
+      C(
+        "word",
+        1,
+        "This is a ___ ball.",
+        "yellow",
+        ["blue", "green"],
+        "ball-yellow",
+      ),
+      C("word", 1, "This is a big ___.", "dog", ["cat", "ball"], "dog-big"),
+      C("pos", 1, "哪个是对的？", "a big dog", ["a dog big"], "dog-big"),
+      C("pos", 1, "哪个是对的？", "a small cat", ["a cat small"], "cat-small"),
+      C("pos", 1, "哪个是对的？", "a blue ball", ["a ball blue"], "ball-blue"),
+      C("pos", 1, "哪个是对的？", "a green ball", ["a ball green"], "ball-green"),
+      C(
+        "art",
+        1,
+        "哪个是对的？",
+        "a small dog",
+        ["small a dog", "a dog small"],
+        "dog-small",
+      ),
+      C(
+        "art",
+        1,
+        "哪个是对的？",
+        "a yellow ball",
+        ["yellow a ball", "a ball yellow"],
+        "ball-yellow",
+      ),
+      O("pos", 1, "This is a big dog.", "dog-big"),
+      O("pos", 1, "This is a small cat.", "cat-small"),
+      O("pos", 1, "This is a blue ball.", "ball-blue"),
+      // g2 变一变：The dog is big（样子的词放在 is / are 后面）
+      C(
+        "be",
+        2,
+        WHICH,
+        "The dog is big.",
+        ["The dog big.", "The dog big is."],
+        "dog-big",
+      ),
+      C("be", 2, WHICH, "The cat is small.", ["The cat small."], "cat-small"),
+      C("be", 2, WHICH, "The ball is blue.", ["The ball blue."], "ball-blue"),
+      C("isare", 2, "The dog ___ big.", "is", ["are"], "dog-big"),
+      C("isare", 2, "The cat ___ small.", "is", ["am", "are"], "cat-small"),
+      C("isare", 2, "The cats ___ small.", "are", ["is"]),
+      C("isare", 2, "I ___ happy.", "am", ["is", "are"]),
+      C(
+        "pos",
+        2,
+        "It is a big cat. The cat is ___.",
+        "big",
+        ["cat", "a"],
+        "cat-big",
+      ),
+      C(
+        "pos",
+        2,
+        "The ball is blue. It is a ___ ball.",
+        "blue",
+        ["is", "the"],
+        "ball-blue",
+      ),
+      C(
+        "art",
+        2,
+        WHICH,
+        "The ball is green.",
+        ["The ball is a green."],
+        "ball-green",
+      ),
+      C("pos", 2, WHICH, "It is a big dog.", ["It is a dog big."], "dog-big"),
+      O("be", 2, "The dog is big.", "dog-big"),
+      O("be", 2, "The cat is small.", "cat-small"),
+      O("isare", 2, "The cats are small."),
+      // g3 变一变2：and / but / or
+      C("and", 3, "The cat is big ___ black.（又大又黑）", "and", [
+        "but",
+        "or",
+      ]),
+      C(
+        "and",
+        3,
+        "The cat is small ___ soft.（又小又软）",
+        "and",
+        ["but", "or"],
+        "cat-small",
+      ),
+      C(
+        "but",
+        3,
+        "The dog is small ___ fast.（小，可是很快）",
+        "but",
+        ["and", "or"],
+        "dog-small",
+      ),
+      C(
+        "but",
+        3,
+        "The dog is big ___ slow.（大，可是很慢）",
+        "but",
+        ["and", "or"],
+        "dog-big",
+      ),
+      C("but", 3, "The bag is old ___ nice.（旧，可是很好看）", "but", [
+        "and",
+        "or",
+      ]),
+      C(
+        "or",
+        3,
+        "Is it a cat ___ a dog?（是猫还是狗？）",
+        "or",
+        ["and", "but"],
+        "cat-small",
+      ),
+      C(
+        "or",
+        3,
+        "Is the dog big ___ small?（大还是小？）",
+        "or",
+        ["and", "but"],
+        "dog-big",
+      ),
+      C(
+        "or",
+        3,
+        "Is the ball blue ___ green?（蓝的还是绿的？）",
+        "or",
+        ["and", "but"],
+        "ball-green",
+      ),
+      C("and", 3, WHICH, "The cat is big and black.", [
+        "The cat is big black.",
+      ]),
+      C(
+        "but",
+        3,
+        WHICH,
+        "The dog is small but fast.",
+        ["The dog is small fast."],
+        "dog-small",
+      ),
+      C(
+        "or",
+        3,
+        OR_Q,
+        "Is it a cat or a dog?",
+        ["Is it a cat a dog?"],
+        "cat-small",
+      ),
+      Q(
+        "qa",
+        3,
+        "Is it a cat or a dog?",
+        "It's a cat.",
+        ["It's a dog.", "Yes, it is."],
+        "cat-small",
+      ),
+      Q(
+        "qa",
+        3,
+        "Is the dog big or small?",
+        "It's big.",
+        ["It's small.", "Yes, it is."],
+        "dog-big",
+      ),
+      O("and", 3, "The cat is big and black."),
+      O("but", 3, "The dog is small but fast.", "dog-small"),
+      O("or", 3, "Is it a cat or a dog?"),
+      // g4 混着练：位置 / is-are / 三个连词放在一起
+      C(
+        "isare",
+        4,
+        "The cat ___ big and black.",
+        "is",
+        ["are", "am"],
+        "cat-big",
+      ),
+      C("isare", 4, "The dogs ___ small but fast.", "are", ["is", "am"]),
+      C("pos", 4, "The dog is ___.", "big", ["a big", "big dog"], "dog-big"),
+      C("pos", 4, "It is a ___.", "big dog", ["dog big", "big"], "dog-big"),
+      C(
+        "or",
+        4,
+        "Is it a dog ___ a cat?（是狗还是猫？）",
+        "or",
+        ["and", "but"],
+        "dog-small",
+      ),
+      C("and", 4, WHICH, "Tom is happy and tall.", ["Tom is happy tall."]),
+      O("and", 4, "The cats are small and soft."),
+      Q(
+        "qa",
+        4,
+        "Is it big or small?",
+        "It's small.",
+        ["It's big.", "Yes, it is."],
+        "cat-small",
+      ),
+      // 开口说 / 找句子
+      S(
+        "pos",
+        "指着一个大东西，说：这是一个大盒子。",
+        "This is a big box.",
+        "big 放在 a 和 box 中间。换一样东西再说一次。",
+      ),
+      S(
+        "be",
+        "说一说：这只猫很小。（从 The cat 开头）",
+        "The cat is small.",
+        "样子的词放在后面时，别忘了 is。",
+      ),
+      S(
+        "and",
+        "说一说：这只猫又大又黑。",
+        "The cat is big and black.",
+        "两个样子加在一起，用 and。",
+      ),
+      S(
+        "but",
+        "说一说：这只狗小，可是跑得很快。",
+        "The dog is small but fast.",
+        "意思反过来，用 but。",
+      ),
+      S(
+        "or",
+        "问一问：这是猫还是狗？",
+        "Is it a cat or a dog?",
+        "二选一的问句，中间用 or。",
+      ),
+      F(
+        "pos",
+        "在读过的书里，找一个「样子的词 + 东西」，像 a big dog。",
+        "看样子的词是不是在东西前面。",
+      ),
+      F(
+        "and",
+        "在读过的书里，找一句里有 and 把两个样子连起来的话。",
+        "问他：and 前后各是什么样子？",
+      ),
+      F(
+        "but",
+        "在读过的书里，找一句里有 but 或 or 的话。",
+        "问他：but 是反过来，or 是二选一，这一句是哪个？",
+      ),
+    ],
+  });
+  // ================= 第 23 关 · 句子骨架①：主语 + 系动词 + 表语（路线图排在第 1 段末尾） =================
+// 编号 23 是后补的新关；路线图顺序由 STAGES 决定。这一段只用 am / is / are，不出现动作词。
+// 直接教名称「主语 / 系动词 / 谓语 / 表语」（用户 2026-12-09 拍板，题目里也考）。表语三类：名词（a boy）、形容词（big）、地点（on the box）。
+// 句子用 SK("块=成分 | 块=成分") 写；界面按成分上色（主语蓝 / 谓语橙 / 表语橄榄黄）。vn 传 "谓语" = 这一题里把系动词叫谓语。
+LEVELS.push({
+  id: 23,
+  title: "句子骨架①：主语 + 系动词 + 表语",
+  sub: "谁 + 是 + 什么 / 怎样 / 在哪",
+  stage: 1,
+  ready: true,
+  tags: {
+    subj: {
+      label: "主语没找对（这句话说的是谁 / 什么）",
+      p: "问：「这句话在说谁（说什么）？」把说的那个人或东西圈出来，就是主语。",
+    },
+    verb: {
+      label: "系动词没找对（am / is / are）",
+      p: "问：「am、is、are 是哪一个？」它们都叫系动词，让他在句子里把它指出来。",
+    },
+    pred: {
+      label: "表语没找对（是什么 / 怎么样 / 在哪）",
+      p: "问：「说它是什么、怎么样、在哪里的，是哪几个词？」那一块就是表语。",
+    },
+    vn: {
+      label: "系动词的另一个名字（谓语）没记住",
+      p: "问：「am / is / are 有两个名字，一个叫系动词，另一个叫什么？」答：谓语。",
+    },
+    neg: {
+      label: "否定句：not 要放在系动词后面",
+      p: "问：「说『不是』，not 放在哪里？」放在 am / is / are 后面，别的块不动。",
+    },
+    ques: {
+      label: "问句：系动词要提到最前面",
+      p: "问：「提问的时候，哪一块跑到最前面？」am / is / are 跑到最前面，后面的块顺序不变。",
+    },
+    order: {
+      label: "词块排的顺序不对",
+      p: "问：「先说谁，再说 is，最后说什么？」顺序是：主语 → 系动词 → 表语。",
+    },
+  },
+  sets: ["认识", "练熟", "变一变", "变一变2", "混着练", "过关"],
+  pools: {
+    认识: [1],
+    练熟: [1],
+    变一变: [2],
+    变一变2: [3],
+    混着练: [2, 3, 4],
+    补练: [1, 2, 3],
+    过关: [1, 2, 3, 4],
+  },
+  learn: {
+    认识: [
+      ES(
+        "Tom=s | is=v | a boy.=c",
+        "汤姆是一个男孩（表语是一个人 / 东西）",
+        "「这句话说的是谁？他『是』什么？」",
+        "kid-one",
+      ),
+      ES(
+        "The cat=s | is=v | big.=c",
+        "猫很大（表语说怎么样）",
+        "「这句话说的是谁？说它怎么样？」",
+        "cat-big",
+      ),
+      ES(
+        "It=s | is=v | on the box.=c",
+        "它在盒子上面（表语说在哪）",
+        "「说的是它，它在哪里？」",
+        "ball-on-box",
+      ),
+      RS(
+        "一句话的骨架",
+        [
+          ["s", "这句话说的是谁 / 什么"],
+          ["v", "am · is · are（也叫谓语）"],
+          ["c", "说它是什么、怎么样、在哪"],
+        ],
+        "Tom=s | is=v | a boy.=c",
+        "「他说一句：Tom is a boy.  你来指：哪一块是主语？哪一块是表语？」他说完再翻这张",
+      ),
+    ],
+    练熟: [
+      ES("I=s | am=v | happy.=c", "我很开心", "「说的是谁？am 是哪一块？」"),
+      ES(
+        "The dog=s | is=v | small.=c",
+        "狗很小",
+        "「说它怎么样的是哪一块？」",
+        "dog-small",
+      ),
+    ],
+    变一变: [
+      ES(
+        "The cat=s | is not=v | big.=c",
+        "猫不大",
+        "「哪一块多了 not？它跟着谁？」",
+      ),
+      RS(
+        "说「不是」：not 跟在系动词后面",
+        [
+          ["s", "不变"],
+          ["v", "后面加 not"],
+          ["c", "不变"],
+        ],
+        "It=s | is not=v | on the box.=c",
+        "「他说：The cat is big. 再让他说『猫不大』。 not 放在哪？」",
+      ),
+    ],
+    变一变2: [
+      ES(
+        "Is=v | Tom=s | a boy?=c",
+        "汤姆是男孩吗？",
+        "「这句话里，哪一块跑到了最前面？」",
+      ),
+      RS(
+        "提问：系动词跑到最前面",
+        [
+          ["v", "跑到最前面"],
+          ["s", "不变"],
+          ["c", "不变"],
+        ],
+        "Is=v | it=s | on the box?=c",
+        "「他说：Tom is a boy. 再让他问『汤姆是男孩吗』。 is 跑到哪里去了？」",
+      ),
+    ],
+    混着练: [
+      ES(
+        "Tom and Sam=s | are=v | nine.=c",
+        "汤姆和山姆九岁",
+        "「主语是一个人还是两个人？」",
+        null,
+        "谓语",
+      ),
+      ES(
+        "Is=v | the cat=s | in the box?=c",
+        "猫在盒子里吗？",
+        "「哪一块跑到最前面了？」",
+        "cat-in-box",
+        "谓语",
+      ),
+    ],
+  },
+  bank: [
+    // g1 认识 / 练熟：认出三块（这块叫什么 / 少了哪一块 / 排句子）
+    NM("subj", 1, "Tom=s | is=v | a boy.=c", 0),
+    NM("verb", 1, "Tom=s | is=v | a boy.=c", 1),
+    NM("pred", 1, "Tom=s | is=v | a boy.=c", 2),
+    NM("subj", 1, "The cat=s | is=v | big.=c", 0),
+    NM("pred", 1, "The cat=s | is=v | big.=c", 2),
+    NM("verb", 1, "It=s | is=v | on the box.=c", 1, null, "ball-on-box"),
+    NM("pred", 1, "It=s | is=v | on the box.=c", 2, null, "ball-on-box"),
+    NM("subj", 1, "I=s | am=v | happy.=c", 0),
+    NM("pred", 1, "You=s | are=v | tall.=c", 2),
+    NM("subj", 1, "She=s | is=v | my mom.=c", 0),
+    NM("pred", 1, "The bird=s | is=v | in the tree.=c", 2),
+    GP("subj", 1, "Tom=s | is=v | a boy.=c", 0),
+    GP("verb", 1, "The cat=s | is=v | big.=c", 1),
+    GP("pred", 1, "The cat=s | is=v | big.=c", 2),
+    GP("verb", 1, "I=s | am=v | happy.=c", 1),
+    GP("subj", 1, "The dog=s | is=v | small.=c", 0, null, "dog-small"),
+    OS("order", 1, "Tom=s | is=v | a boy.=c", "kid-one"),
+    OS("order", 1, "The cat=s | is=v | big.=c", "cat-big"),
+    OS("order", 1, "It=s | is=v | on the box.=c", "ball-on-box"),
+    OS("order", 1, "I=s | am=v | happy.=c"),
+    // g2 变一变：否定句（not 跟在系动词后面，三块名称不变）
+    NM("verb", 2, "The cat=s | is not=v | big.=c", 1),
+    NM("subj", 2, "The cat=s | is not=v | big.=c", 0),
+    NM("pred", 2, "It=s | is not=v | on the box.=c", 2),
+    NM("vn", 2, "You=s | are not=v | seven.=c", 1, "谓语"),
+    NM("pred", 2, "The bird=s | is not=v | in the tree.=c", 2),
+    NM("subj", 2, "Amy=s | is not=v | a nurse.=c", 0, "谓语"),
+    GP("verb", 2, "You=s | are not=v | seven.=c", 1),
+    GP("pred", 2, "It=s | is not=v | on the box.=c", 2),
+    GP("subj", 2, "Amy=s | is not=v | a nurse.=c", 0),
+    GP("vn", 2, "I=s | am not=v | tall.=c", 1, "谓语"),
+    C("neg", 2, WHICH, "The cat is not big.", ["The cat not is big."]),
+    C("neg", 2, WHICH, "I am not tall.", ["I not am tall."]),
+    OS("neg", 2, "The cat=s | is not=v | big.=c"),
+    OS("neg", 2, "It=s | is not=v | on the box.=c"),
+    OS("neg", 2, "You=s | are not=v | seven.=c"),
+    OS("neg", 2, "Amy=s | is not=v | a nurse.=c"),
+    // g3 变一变2：一般疑问句（系动词跑到最前面，三块名称不变）
+    NM("verb", 3, "Is=v | Tom=s | a boy?=c", 0),
+    NM("subj", 3, "Is=v | Tom=s | a boy?=c", 1),
+    NM("pred", 3, "Is=v | the cat=s | big?=c", 2),
+    NM("vn", 3, "Is=v | it=s | on the box?=c", 0, "谓语", "ball-on-box"),
+    NM("subj", 3, "Are=v | you=s | happy?=c", 1),
+    NM("pred", 3, "Is=v | the bird=s | in the tree?=c", 2),
+    NM("verb", 3, "Are=v | they=s | friends?=c", 0),
+    GP("subj", 3, "Is=v | Tom=s | a boy?=c", 1),
+    GP("verb", 3, "Is=v | the cat=s | big?=c", 0),
+    GP("pred", 3, "Are=v | you=s | happy?=c", 2),
+    GP("subj", 3, "Are=v | they=s | friends?=c", 1),
+    OS("ques", 3, "Is=v | Tom=s | a boy?=c"),
+    OS("ques", 3, "Is=v | the cat=s | big?=c"),
+    OS("ques", 3, "Is=v | it=s | on the box?=c", "ball-on-box"),
+    OS("ques", 3, "Are=v | you=s | happy?=c"),
+    // g4 混着练：陈述 / 否定 / 疑问混在一起
+    NM("pred", 4, "Amy=s | is=v | a nurse.=c", 2),
+    NM("subj", 4, "Are=v | you=s | a nurse?=c", 1),
+    NM("vn", 4, "The pen=s | is not=v | in the bag.=c", 1, "谓语"),
+    NM("subj", 4, "Tom and Sam=s | are=v | nine.=c", 0),
+    GP("subj", 4, "Is=v | it=s | in the box?=c", 1),
+    GP(
+      "verb",
+      4,
+      "The bag=s | is=v | under the desk.=c",
+      1,
+      null,
+      "bag-under-desk",
+    ),
+    GP("pred", 4, "Tom and Sam=s | are=v | nine.=c", 2),
+    OS("order", 4, "Tom and Sam=s | are=v | nine.=c"),
+    OS("ques", 4, "Is=v | the pen=s | in the bag?=c", "pen-in-bag"),
+    OS("neg", 4, "The pen=s | is not=v | in the bag.=c"),
+    // 开口说 / 找句子
+    S(
+      "subj",
+      "指着你自己，说：我很开心。",
+      "I am happy.",
+      "说完让他指一指：这句话里，主语是哪个词？",
+    ),
+    S(
+      "pred",
+      "指着一本书，说：这本书很大。",
+      "The book is big.",
+      "说完问：说它怎么样的那一块，叫什么？（表语）",
+    ),
+    S(
+      "neg",
+      "看着书包，说：包不在桌子上。",
+      "The bag is not on the desk.",
+      "not 要放在 is 的后面。",
+    ),
+    S(
+      "ques",
+      "问一问：汤姆是男孩吗？",
+      "Is Tom a boy?",
+      "问句里，is 要跑到最前面。",
+    ),
+    F(
+      "verb",
+      "在读过的书里，找一句里有 is / am / are 的话，说说主语是谁。",
+      "让他指出：这句话说的是谁？am / is / are 在哪一个位置？",
+    ),
+    F(
+      "pred",
+      "在读过的书里，找一句话，指出表语（说它是什么、怎么样或在哪的那一块）。",
+      "表语可能是一个东西（a boy）、一个样子（big）、一个地方（on the box）。",
+    ),
+    F(
+      "ques",
+      "在读过的书里，找一个以 Is / Are 开头的问句。",
+      "看 is / are 是不是在最前面。",
+    ),
+  ],
+});
+  // ================= 其余关：只登记 id 与标题（没有内容，路线图上显示「没学」） =================
   const PLAN = [
+    // —— 第 2 段
     [7, "have got / has got", "某人有", 2],
     [8, "There is / There are", "某处有；there 的第二个用法", 2],
+    [24, "数一数：1～20 · some · 不可数 · man → men", "数词、可数不可数、不规则复数", 2],
     [9, "can / can't", "会不会做", 2],
     [10, "Let's… / Don't…", "一起做 / 别做", 2],
+    [25, "I'd like… · What a nice day!", "would like、感叹句", 2],
+    [26, "句子骨架②：主谓宾（have / can）· There be", "谁 + 有 / 会 + 什么", 2],
+    // —— 第 3 段
     [11, "is playing", "正在做", 3],
     [12, "Is he playing? · -ing 怎么拼", "正在做的问句和拼写", 3],
     [13, "I like / He likes", "经常做", 3],
+    [27, "句子骨架③：主谓 · 主谓宾", "谁 + 做 · 谁 + 做 + 什么", 3],
     [14, "don't / doesn't · Do / Does", "否定和提问", 3],
+    [28, "always / often / never", "频率副词", 3],
+    [29, "时间：in the morning / on Monday / at seven", "时间介词、星期、整点", 3],
     [15, "用 be 还是用 do", "混在一起练", 3],
     [16, "总复习过关", "", 3],
+    // —— 第 4 段「以前和以后」（三～六年级；先只登记）
+    [30, "was / were", "be 的过去式", 4],
+    [31, "played · went", "过去式：规则加 -ed、不规则", 4],
+    [32, "Did you…? · didn't", "过去时问句和否定", 4],
+    [33, "bigger · the biggest", "比较级、最高级", 4],
+    [34, "must · have to · should", "情态动词", 4],
+    [35, "because · when", "连词", 4],
+    [36, "first · second · 日期", "序数词、日期、月份", 4],
+    [37, "be going to", "将来：打算", 4],
+    [38, "will", "将来：会", 4],
+    [39, "句子骨架④：双宾 · 宾补", "Give me a book. · It makes me happy.", 4],
+    [40, "第 4 段总复习", "", 4],
   ];
   PLAN.forEach((r) => LEVELS.push({ id: r[0], title: r[1], sub: r[2], stage: r[3], ready: false, tags: {}, sets: [], pools: {}, learn: {}, bank: [] }));
 
+  // 编号 17～40 都是后补的新关（老 1～16 编号与题号不能动）；路线图显示顺序只看这里（顺序依据 deliverables/grammar-gaps/design.md §二、§三、§八）。
   const STAGES = [
-    { id: 1, title: "是什么、在哪里", note: "只用 am / is / are，不出现动作词", levels: [1, 17, 2, 3, 4, 5, 6, 18, 19] }, // 17～19 是后补的代词三关，编号排在最后、路线图里插在这里
-    { id: 2, title: "有什么、会什么", note: "第一期不写内容", levels: [7, 8, 9, 10] },
-    { id: 3, title: "做什么", note: "第一期不写内容", levels: [11, 12, 13, 14, 15, 16] },
+    { id: 1, title: "是什么、在哪里", note: "只用 am / is / are，不出现动作词", levels: [1, 17, 2, 3, 4, 5, 20, 6, 18, 19, 21, 22, 23] },
+    { id: 2, title: "有什么、会什么", note: "第一期不写内容", levels: [7, 8, 24, 9, 10, 25, 26] },
+    { id: 3, title: "做什么", note: "第一期不写内容", levels: [11, 12, 13, 27, 14, 28, 29, 15, 16] },
+    { id: 4, title: "以前和以后", note: "三～六年级的内容，先只登记", levels: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40] },
   ];
 
-  // ================= 摸底 27 题（每关 3 题，格式同 c2 / c3） =================
+  // ================= 摸底 33 题（每关 3 题，格式同 c2 / c3；顺序 = 路线图顺序） =================
   const P = (lv, tag, q, a, w, scene) => Object.assign(C(tag, 0, q, a, w, scene), { lv });
   const PLACEMENT = [
     P(1, "iam", "___ am nine.", "I", ["You", "He"]),
@@ -1992,6 +3774,9 @@ LEVELS.push({
     P(5, "ht", "The ball is ___.", "there", ["here"], "ball-far"),
     P(5, "wq", "___ is my bag?", "Where", ["Here", "There"]),
     P(5, "prep", "The cat is ___ the bed.", "under", ["in", "on"], "cat-under-bed"),
+    P(20, "nx", "The cat is ___ the box.", "next to", ["behind", "in front of"], "cat-next-to-box"),
+    P(20, "bh", "The ball is ___ the box.", "behind", ["next to", "in front of"], "ball-behind-box"),
+    P(20, "bt", "The ball is ___ the two boxes.", "between", ["behind", "in front of"], "ball-between-boxes"),
     P(6, "my", "This is ___ book.（我的）", "my", ["your", "his"]),
     P(6, "hh", "Amy is a girl. ___ cat is white.", "Her", ["His", "She"]),
     P(6, "poss", "This is Tom. This is ___ bag.", "Tom's", ["Tom", "Toms"]),
@@ -2001,6 +3786,15 @@ LEVELS.push({
     P(19, "adj", "This is ___ house.（我们的）", "our", ["we", "their"]),
     P(19, "its", "The cat is here. ___ bed is here.", "Its", ["It's"]),
     P(19, "mine", "This is my pen. This pen is ___.", "mine", ["my", "me"]),
+    P(21, "wh", "___ is this? — It's a cat.", "What", ["Who", "How old"]),
+    P(21, "age", "___ are you? — I am nine years old.", "How old", ["Who", "Where"]),
+    P(21, "hm", "___ cats are here? — Three cats.", "How many", ["How old", "Who"], "cats-three"),
+    P(22, "pos", "哪个是对的？", "a big dog", ["a dog big", "big a dog"], "dog-big"),
+    P(22, "be", WHICH, "The cat is small.", ["The cat small."], "cat-small"),
+    P(22, "but", "The dog is small ___ fast.（小，可是很快）", "but", ["and", "or"]),
+    P(23, "subj", "Tom is a boy. 「Tom」叫什么？", "主语", ["系动词", "表语"]),
+    P(23, "pred", "The cat is big. 「big」叫什么？", "表语", ["主语", "系动词"]),
+    P(23, "verb", "Is Tom a boy? 「Is」叫什么？", "系动词", ["主语", "表语"]),
   ];
 
   // ================= 全局数值（grammar.js 读这里，别处不写死） =================

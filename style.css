@@ -37,6 +37,18 @@
   /* 常见词里「不按规矩读」那一段 */
   --irr: #b8275a;
   --irr-bg: #ffd9e6;
+  --blk-h: 72px; /* 句子骨架色块 / 空格的统一高度 */
+  /* 句子成分色（语法·句子骨架关）：字 / 底线用深色（压白 ≥4.5:1），块底用浅色（墨色字压上去 ≥10:1）。
+   * 与上面两组拉开：宾语品红偏紫（色相约 310°，--irr 是 340° 的粉）、谓语橙底比 --rv-bg 深一档；表语橄榄黄偏绿，不与 --gold-bg 混。
+   * 实测：宾语 / 谓语与 --irr-bg / --rv-bg 色相差 29° / 10°，亮度对比 1.11 / 1.24，两组不同屏；同屏出现时要重选 */
+  --p-s: #1a62b5;
+  --p-s-bg: #cfe2fb; /* 主语 蓝 */
+  --p-v: #a04a00;
+  --p-v-bg: #ffcf8a; /* 谓语（含系动词）橙 */
+  --p-o: #a3258f;
+  --p-o-bg: #f2cdec; /* 宾语 品红（后面的骨架关用） */
+  --p-c: #5d6300;
+  --p-c-bg: #e4e99a; /* 表语 / 宾补 橄榄黄 */
   /* 模块色（都压白 ≥4.5:1，可当字用）；--snd = 拼读蓝，也是所有「听声音」按钮的颜色 */
   --c-phon: #2563c9;
   --c-read: #b45f06;
@@ -3348,7 +3360,7 @@ button.sent:active {
 }
 .slot {
   min-width: 96px;
-  height: 72px;
+  height: var(--blk-h);
   padding: 0 var(--sp-3);
   border-radius: var(--r-s);
   border: var(--bw) dashed var(--edge);
@@ -3356,6 +3368,9 @@ button.sent:active {
   place-items: center;
   font-size: var(--fs-4);
   color: var(--ink);
+}
+.slot.wide {
+  min-width: 120px;
 }
 .slot.fill {
   border: var(--bw) solid var(--line);
@@ -3393,6 +3408,104 @@ button.tile:active {
 .gsay svg.ic {
   width: 1em;
   height: 1em;
+}
+/* 成分色块 .sp（语法·句子骨架关；一个组件，所有骨架关共用）：<span class="sp s|v|o|c [n lit | gap]"><b>词</b><i>名称</i></span>（gap 里放 <span class="slot wide">）
+ * 名称写在色块下面，同色字 + 块底同色粗线；n = 还没揭晓（灰），lit = 被问的那块（描金边），gap = 缺的那块（虚线空格） */
+.sp {
+  --x: var(--p-s);
+  --xb: var(--p-s-bg);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+.sp.s {
+  --x: var(--p-s);
+  --xb: var(--p-s-bg);
+}
+.sp.v {
+  --x: var(--p-v);
+  --xb: var(--p-v-bg);
+}
+.sp.o {
+  --x: var(--p-o);
+  --xb: var(--p-o-bg);
+}
+.sp.c {
+  --x: var(--p-c);
+  --xb: var(--p-c-bg);
+}
+.sp.n {
+  --x: var(--edge);
+  --xb: var(--sunken);
+}
+.sp b {
+  font-weight: 400;
+  background: var(--xb);
+  color: var(--ink);
+  padding: var(--sp-1) var(--sp-4);
+  line-height: 1.2;
+  font-size: var(--fs-4);
+  min-height: var(--blk-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-s);
+  border-bottom: var(--bw) solid var(--x);
+}
+.sp i {
+  font-style: normal;
+  font-family: var(--font-ui);
+  font-size: var(--fs-2);
+  line-height: 1.2;
+  margin-top: var(--sp-2);
+  color: var(--x);
+}
+.sp i:empty {
+  display: none;
+}
+.sp.n i {
+  visibility: hidden;
+}
+.sp.lit b {
+  background: var(--card);
+  box-shadow: 0 0 0 var(--bw) var(--gold);
+}
+.sk {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  justify-content: center;
+  align-items: flex-start;
+}
+.sk .pn {
+  line-height: var(--blk-h);
+  margin-left: calc(var(--sp-2) * -1);
+}
+.rule3.pl > div {
+  position: relative;
+}
+.rule3.pl > div + div::before {
+  content: "+";
+  position: absolute;
+  left: calc(var(--sp-4) / -2);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: var(--fs-4);
+  color: var(--ink-2);
+}
+@media (max-width: 480px) {
+  .rule3.pl {
+    gap: var(--sp-3);
+  }
+  .rule3.pl > div {
+    padding-inline: var(--sp-1);
+  }
+  .rule3.pl .sp b {
+    padding: var(--sp-1) var(--sp-2);
+    font-size: var(--fs-3);
+    white-space: nowrap;
+  }
 }
 .opts.g .opt {
   min-height: 112px;
@@ -3456,16 +3569,16 @@ button.tile:active {
   padding: var(--sp-4) var(--sp-2);
   text-align: center;
 }
-.rule3 b {
+.rule3 > div > b {
   font-size: var(--fs-4);
   font-weight: 400;
   line-height: 1.1;
   color: var(--c-gram);
 }
-.rule3 b.mid {
+.rule3 > div > b.mid {
   font-size: var(--fs-3);
 }
-.rule3 b.lo {
+.rule3 > div > b.lo {
   font-size: var(--fs-2);
   color: var(--ink);
 }

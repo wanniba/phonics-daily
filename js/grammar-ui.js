@@ -300,6 +300,80 @@
       esc(en.slice(i + key.length))
     );
   }
+  // ==== 句子骨架关：成分色块（组件 .sp；颜色在 style.css 的 --p-* 令牌里）====
+  // parts = [[文字, 成分],…]；mode："color" 全部上色并写名称 / "neutral" 全灰，只有第 lit 块描金边（名称留空位）/ "gap" 第 gap 块是虚线空格。
+  const SP_NAME = { s: "主语", v: "系动词", o: "宾语", c: "表语" };
+  function skHTML(parts, o) {
+    o = o || {};
+    const last = parts.length - 1;
+    const pn = (parts[last][0].match(/[.?!]+$/) || [""])[0];
+    const blocks = parts
+      .map(function (p, i) {
+        const txt = p[0].replace(/[.?!]+$/, "");
+        const name = p[1] === "v" ? o.vn || SP_NAME.v : SP_NAME[p[1]];
+        let cls = "sp " + p[1];
+        let inner = txt,
+          nm = name;
+        if (o.mode === "neutral") {
+          cls = "sp n" + (i === o.lit ? " lit" : "");
+          nm = "·";
+        } else if (o.mode === "gap") {
+          // 答前：缺的位置是虚线空格，其余块全灰不写名称（否则排除法就能选对）；答后全句上色、写名称
+          if (i === o.gap) {
+            if (!o.filled) (cls = "sp gap n"), (nm = "·");
+          } else if (!o.filled) (cls = "sp n"), (nm = "·");
+        }
+        return (
+          '<span class="' +
+          cls +
+          '">' +
+          (cls.indexOf("gap") >= 0 ? '<span class="slot wide">&nbsp;</span>' : "<b>" + esc(inner) + "</b>") +
+          "<i>" +
+          esc(nm) +
+          "</i></span>"
+        );
+      })
+      .join("");
+    return '<span class="sk">' + blocks + (pn ? '<span class="pn">' + pn + "</span>" : "") + "</span>";
+  }
+  // 规则卡（三块公式）：每块名称写在色块里，下面一行小白话；再画一句例子
+  function skRuleHTML(c) {
+    const cols = c.blocks
+      .map(function (b) {
+        return (
+          '<div><span class="sp ' +
+          b[0] +
+          '"><b>' +
+          esc(b[0] === "v" ? c.vn : SP_NAME[b[0]]) +
+          "</b><i></i></span>" +
+          '<span class="zh">' +
+          esc(b[1]) +
+          "</span></div>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="rtitle">' +
+      esc(c.title) +
+      '</div><div class="rule3 pl" style="--n:' +
+      c.blocks.length +
+      '">' +
+      cols +
+      '</div><div class="sent">' +
+      skHTML(c.eg, { vn: c.vn }) +
+      "</div>"
+    );
+  }
+  // 骨架关的 nm / gp 题干：没答对时全灰（nm 点亮一块）/ 缺一块的虚线格；答对后整句上色并写名称
+  function skStem(card) {
+    const done = R.cs.good >= 0,
+      gp = card.sub === "gp";
+    return (
+      '<div class="sent">' +
+      skHTML(card.parts, { vn: card.vn, mode: gp ? "gap" : done ? "color" : "neutral", lit: card.at, gap: card.gap, filled: done }) +
+      "</div>"
+    );
+  }
   // 有 ___ 的题干：空格画成虚线框，答对后填上答案
   function stemHTML(card, filled) {
     const q = card.q;
@@ -410,7 +484,7 @@
         '<div class="flash g">' +
         sceneHTML(card.scene) +
         '<button class="sent" data-act="g-say" aria-label="听一遍">' +
-        markedSentence(card.en, card.mark) +
+        (card.parts ? skHTML(card.parts, { vn: card.vn }) : markedSentence(card.en, card.mark)) +
         env.I.speaker +
         "</button></div>" +
         parentHTML(card, false) +
@@ -420,7 +494,7 @@
     if (card.kind === "rule") {
       return (
         '<div class="flash g"><div class="rulebox">' +
-        ruleHTML(card) +
+        (card.blocks ? skRuleHTML(card) : ruleHTML(card)) +
         "</div></div>" +
         parentHTML(card, false) +
         nextBtn("下一张")
@@ -496,11 +570,10 @@
       return (
         '<div class="flash g ord">' +
         sceneHTML(card.scene) +
-        '<div class="slots' +
-        (cs.good > 0 ? " good" : "") +
-        '">' +
-        slots +
-        '</div><div class="tiles">' +
+        (card.parts && cs.good > 0
+          ? '<div class="sent">' + skHTML(card.parts, { vn: card.vn }) + "</div>"
+          : '<div class="slots' + (cs.good > 0 ? " good" : "") + '">' + slots + "</div>") +
+        '<div class="tiles">' +
         tiles +
         "</div></div>" +
         '<div class="parentbar-row">' +
@@ -532,7 +605,7 @@
     return (
       '<div class="flash g">' +
       sceneHTML(card.scene) +
-      stemHTML(card, filled) +
+      (card.parts ? skStem(card) : stemHTML(card, filled)) +
       "</div>" +
       '<div class="opts g ' +
       (card.opts.length === 3 && !long ? "n3" : long ? "n1" : "") +
@@ -732,11 +805,16 @@
       if (ok) {
         cs.good = k;
         cs.locked = true;
-        const t =
-          card.q.indexOf("___") >= 0
+        const t = card.parts
+          ? card.parts
+              .map(function (x) {
+                return x[0];
+              })
+              .join(" ")
+          : card.q.indexOf("___") >= 0
             ? card.q.replace("___", card.opts[k])
             : card.opts[k];
-        say(t);
+        if (/[A-Za-z]/.test(t)) say(t); // 选项是中文名称（主语 / 表语…）的摸底题不念
         later(1100, goNext);
       } else cs.dis.push(k);
       env.render();
@@ -882,6 +960,18 @@
       "</span>"
     );
   }
+  // 升序的关序号 → "11、13–40"（连续的合成一段，单个的单列）
+  function rangesText(nums) {
+    const out = [];
+    let i = 0;
+    while (i < nums.length) {
+      let j = i;
+      while (j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
+      out.push(j > i ? nums[i] + "–" + nums[j] : String(nums[i]));
+      i = j + 1;
+    }
+    return out.join("、");
+  }
   function masteryHTML() {
     const snap = Gm.masterySnapshot(today(), 21), // 答题记录 / 日志只读一遍，下面各关共用
       ov = snap.ov,
@@ -924,13 +1014,19 @@
           : "") +
         "</td></tr>";
     });
-    if (ready.length < N)
-      rows +=
-        '<tr><td colspan="5">第 ' +
-        (ready.length + 1) +
-        "–" +
-        N +
-        " 关：没学</td></tr>";
+    // 「没学」行：按路线图位置（o.no = D.noOf）列，不按数量推区间——后补的新关穿插在路线图中间
+    const todo = ov
+      .filter(function (o) {
+        return !o.ready;
+      })
+      .map(function (o) {
+        return o.no;
+      })
+      .sort(function (x, y) {
+        return x - y;
+      });
+    if (todo.length)
+      rows += '<tr><td colspan="5">第 ' + rangesText(todo) + " 关：没学</td></tr>";
     const errs = snap.errors.slice(0, 8),
       top = errs.length ? errs[0].wrong : 1;
     const bars = errs.length
